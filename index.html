@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -98,8 +97,8 @@ label{font-weight:700;font-size:.88rem;color:var(--verde)}
 .steps{list-style:none;counter-reset:s;display:grid;gap:8px;margin-bottom:16px}
 .steps li{counter-increment:s;background:var(--fondo);border-left:5px solid var(--oro);border-radius:8px;padding:9px 12px 9px 46px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--verde2);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem}
-.dg{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:8px;overflow-x:auto}
-.dg svg{width:100%;min-width:520px;height:auto;display:block}
+.dg{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px;overflow-x:auto;box-shadow:inset 0 0 0 1px rgba(20,98,75,.06)}
+.dg svg{width:100%;min-width:540px;height:auto;display:block}
 .vacio{text-align:center;color:var(--gris);padding:34px;border:2px dashed var(--linea);border-radius:12px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:50;cursor:zoom-out}
 #lb img{max-width:92vw;max-height:90vh;border-radius:8px}
@@ -108,7 +107,12 @@ footer{background:var(--verde);color:#d3e6dc;text-align:center;font-size:.9rem;p
 footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;margin-bottom:8px}
 
 /* ESTILOS PARA APARTADOS POR TEMA (CONCEPTO, FORMULA, EJERCICIO INTERACTIVO) */
-.tema-card{background:#fff;border:1px solid var(--linea);border-left:6px solid var(--verde2);border-radius:12px;padding:22px;margin-bottom:22px;box-shadow:0 4px 14px rgba(11,59,46,.06)}
+.tema-card{position:relative;background:#fff;border:1px solid var(--linea);border-left:6px solid var(--verde2);border-radius:12px;padding:22px;margin-bottom:22px;box-shadow:0 4px 14px rgba(11,59,46,.06);transition:transform .2s,box-shadow .2s}
+.tema-card:hover,.tema-card:focus-within{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,59,46,.12)}
+.tema-float{position:fixed;right:20px;bottom:92px;z-index:45;max-width:350px;background:var(--verde);color:#fff;border:2px solid var(--oro);border-radius:12px;padding:12px 15px;box-shadow:0 12px 28px rgba(0,0,0,.28);font-size:.88rem;line-height:1.45;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+.tema-float.show{opacity:1;transform:translateY(0)}
+.tema-float b{display:block;color:var(--oro);font-family:'Bricolage Grotesque','Source Sans 3',sans-serif;font-size:.98rem;margin-bottom:3px}
+.tema-float em{display:block;margin-top:5px;font-style:normal;color:var(--hoja);font-weight:700;font-size:.83rem}
 .tema-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;border-bottom:1px solid var(--linea);padding-bottom:10px}
 .tema-head h3{color:var(--verde);font-size:1.35rem}
 .tema-badge{background:var(--hoja);color:var(--verde);font-weight:700;padding:4px 12px;border-radius:99px;font-size:.82rem}
@@ -120,11 +124,15 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
 .box-formula code{display:block;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:6px;margin-top:6px;font-size:.98rem;color:#fff}
 .box-ej{background:#fffdf5;border:1px solid #ead89b;border-radius:10px;padding:16px}
 .ej-enunciado{font-size:.96rem;margin-bottom:12px;color:var(--tinta)}
-.ej-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.ej-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+.t-combo{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.t-combo select{width:auto;min-width:96px;padding:11px 8px;font-weight:700;color:var(--verde);background:#f4fbf6}
 .ej-res{background:#e3f6ea;border-left:5px solid var(--verde2);padding:12px 14px;border-radius:8px;font-size:.95rem}
 .ej-res b{color:var(--verde);font-size:1.08rem}
+.tema-dg{margin-top:12px;background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px;overflow-x:auto}
+.tema-dg svg{width:100%;min-width:460px;height:auto;display:block}
 .fuentes-list{display:grid;gap:8px;font-size:.93rem;color:var(--tinta);padding-left:18px}
-@media(max-width:820px){.tema-cols{grid-template-columns:1fr}}
+@media(max-width:820px){.tema-cols{grid-template-columns:1fr}.tema-float{left:14px;right:14px;max-width:none;bottom:88px}}
 
 .banner-wrap{position:relative;overflow:hidden;min-height:140px}
 .banner{animation:zoom 18s ease-in-out infinite alternate}
@@ -214,6 +222,7 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
   <p class="sub">Cada apartado incluye el <b>concepto</b>, las <b>fórmulas</b> y un <b>ejercicio propuesto interactivo</b>: modifica cualquier dato y el procedimiento y resultado se actualizarán automáticamente.</p>
   <div class="pills" id="tema_pills"></div>
   <div id="temas_contenedor"></div>
+  <div class="tema-float" id="tema_float" role="status" aria-live="polite"></div>
  </section>
 
  <section class="tab" id="muro">
@@ -290,19 +299,39 @@ const CLAVE_FOTOS = "g10";
 const MIEMBROS = ["Asunción Morocho Ashley Danna", "Asunción Morocho Ashley Priscila", "Reyna Flores Geancarlos Alexander", "Jacqueline Patricia Díaz Solís", "Lilian Zamora"];
 const MAX_KB = 700;
 
-/* ====== UTILIDADES ====== */
+/* ====== UTILIDADES Y CONVERSIÓN DE TIEMPO ====== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ini = n => n.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
 const fecha = t => new Date(t).toLocaleString('es-EC',{dateStyle:'medium',timeStyle:'short'});
-const money = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const r4 = n => (Math.round(n*1e4)/1e4).toString();
+const money = n => (Number.isFinite(n) ? n : 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r4 = n => (Math.round((Number.isFinite(n) ? n : 0)*1e4)/1e4).toString();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4000)}
+
+const UNIDADES_TIEMPO = [
+  {v:'meses', l:'meses', aAnios: val => val / 12, desc: val => `${val}/12`},
+  {v:'semanas', l:'semanas', aAnios: val => val / 52, desc: val => `${val}/52`},
+  {v:'dias', l:'días', aAnios: val => val / 365, desc: val => `${val}/365`},
+  {v:'anios', l:'años', aAnios: val => val, desc: val => `${val}`},
+  {v:'horas', l:'horas', aAnios: val => val / 8760, desc: val => `${val}/8760`}
+];
+function convertirAAnios(val, unidad){
+  const u = UNIDADES_TIEMPO.find(x => x.v === unidad) || UNIDADES_TIEMPO[0];
+  return u.aAnios(parseFloat(val) || 0);
+}
+function etiquetaUnidad(unidad){
+  const u = UNIDADES_TIEMPO.find(x => x.v === unidad) || UNIDADES_TIEMPO[0];
+  return u.l;
+}
+function htmlSelectorTiempo(idNum, idSel, valorNum, unidadDef){
+  return `<div class="t-combo"><input type="number" step="any" id="${idNum}" value="${valorNum}"><select id="${idSel}" aria-label="Unidad de tiempo">${UNIDADES_TIEMPO.map(u => `<option value="${u.v}" ${u.v===unidadDef?'selected':''}>${u.l}</option>`).join('')}</select></div>`;
+}
 
 /* ====== PESTAÑAS ====== */
 function irTab(id){
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.t === id));
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === id));
+  if (id !== 'temas' && $('tema_float')) $('tema_float').classList.remove('show');
   window.scrollTo({top: document.querySelector('nav').offsetTop, behavior:'smooth'});
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => irTab(b.dataset.t));
@@ -451,138 +480,297 @@ $('pick').onchange = async () => {
   }
 };
 
+/* ====== GENERADOR DINÁMICO DE DIAGRAMAS DE FLUJO ====== */
+function svgFlujoDinamico(opts){
+  const {
+    titulo = 'Diagrama de flujo',
+    subtitulo = '',
+    inicioTxt = 't = 0',
+    finTxt = 't = n',
+    flujos = [],
+    resumen = ''
+  } = opts;
+  const W = 640, H = 185, x0 = 75, x1 = 565, yLine = 102;
+  const maxMag = Math.max(1, ...flujos.map(f => Math.abs(f.val || 0)));
+
+  const flechas = flujos.map((f, idx) => {
+    const pos = typeof f.pos === 'number'
+      ? Math.max(0, Math.min(1, f.pos))
+      : (flujos.length === 1 ? 0.5 : idx / (flujos.length - 1));
+    const x = Math.round(x0 + pos * (x1 - x0));
+    const dir = (f.val || 0) >= 0 ? -1 : 1;
+    const mag = Math.max(24, Math.min(54, Math.round((Math.abs(f.val || 0) / maxMag) * 52)));
+    const yTip = yLine + dir * mag;
+    const col = f.color || (dir < 0 ? '#14624b' : '#d33');
+    const head = dir < 0 ? `${x - 5},${yTip + 8} ${x + 5},${yTip + 8} ${x},${yTip}` : `${x - 5},${yTip - 8} ${x + 5},${yTip - 8} ${x},${yTip}`;
+    const yLbl = dir < 0 ? yTip - 6 : yTip + 16;
+    const yPer = yLine + (dir < 0 ? 15 : -8);
+    return `
+      <line x1="${x}" y1="${yLine}" x2="${x}" y2="${yTip}" stroke="${col}" stroke-width="3"/>
+      <polygon points="${head}" fill="${col}"/>
+      <text x="${x}" y="${yLbl}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${col}">${esc(f.label || '')}</text>
+      ${f.periodo ? `<text x="${x}" y="${yPer}" text-anchor="middle" font-size="10.5" fill="#5d6e66">${esc(f.periodo)}</text>` : ''}
+    `;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}">
+    <defs>
+      <linearGradient id="bgDg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#f4fbf6"/>
+        <stop offset="100%" stop-color="#fffdf2"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="10" fill="url(#bgDg)" stroke="#d3e0d8"/>
+    <text x="20" y="24" font-size="12.5" font-weight="800" fill="#0b3b2e">${esc(titulo)}</text>
+    <text x="${W - 20}" y="24" text-anchor="end" font-size="11.5" font-weight="700" fill="#14624b">${esc(resumen)}</text>
+    <line x1="${x0}" y1="${yLine}" x2="${x1}" y2="${yLine}" stroke="#0b3b2e" stroke-width="3"/>
+    <polygon points="${x1 + 8},${yLine} ${x1 - 2},${yLine - 5} ${x1 - 2},${yLine + 5}" fill="#0b3b2e"/>
+    <circle cx="${x0}" cy="${yLine}" r="4.5" fill="#f2b705" stroke="#0b3b2e" stroke-width="1.5"/>
+    <circle cx="${x1}" cy="${yLine}" r="4.5" fill="#f2b705" stroke="#0b3b2e" stroke-width="1.5"/>
+    <text x="${x0}" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#0b3b2e">${esc(inicioTxt)}</text>
+    <text x="${x1}" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#0b3b2e">${esc(finTxt)}</text>
+    <text x="${(x0 + x1) / 2}" y="172" text-anchor="middle" font-size="11" fill="#5d6e66">${esc(subtitulo)}</text>
+    ${flechas}
+  </svg>`;
+}
+
 /* ====== TEMARIO DEL PRIMER PARCIAL (CONCEPTOS, FÓRMULAS Y EJERCICIOS INTERACTIVOS) ====== */
 const TEMAS_DATA = [
   {
     id: 't1',
     titulo: '1. Interés Simple',
     bloque: 'Unidad 1',
+    foco: 'Tema a desarrollarse: Interés Simple (Capital C, tasa anual i y tiempo t en meses, semanas, días, años u horas).',
+    recordar: 'Parte importante que debes recordar siempre: la tasa anual i y el tiempo t deben expresarse en la misma unidad de tiempo antes de calcular I = C · i · t.',
     concepto: 'Es el rendimiento o costo del dinero calculado únicamente sobre el capital inicial (C) durante todo el plazo de la operación, sin que los intereses generados se acumulen al capital para producir nuevos intereses.',
     formulas: ['I = C · i · t', 'M = C + I = C · (1 + i · t)', 'C = M / (1 + i · t)'],
-    enunciado: 'Un agricultor solicita un préstamo de capital inicial C ($) a una tasa de interés simple anual i (%) durante t (meses). Calcula el interés generado y el monto total a pagar.',
+    enunciado: 'Un agricultor solicita un préstamo de Capital C ($) a una Tasa anual i (%) durante un Tiempo t (elige meses, semanas, días, años u horas). Calcula el interés generado y el monto total a pagar.',
     inputs: [
       {k:'c', l:'Capital C ($)', v:2500},
       {k:'i', l:'Tasa anual i (%)', v:12},
-      {k:'t', l:'Tiempo t (meses)', v:8}
+      {k:'t', l:'Tiempo t', v:8, timeUnit:'meses'}
     ],
-    calc(d){
-      const tAnios = d.t / 12;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const tAnios = convertirAAnios(d.t, un);
       const I = d.c * (d.i/100) * tAnios;
       const M = d.c + I;
-      return `<b>Datos:</b> C = $${money(d.c)}, i = ${d.i}% anual, t = ${d.t}/12 = ${r4(tAnios)} años.<br>
-              <b>Paso 1:</b> I = ${money(d.c)} × ${r4(d.i/100)} × ${r4(tAnios)} = <b>$${money(I)}</b><br>
-              <b>Paso 2:</b> M = ${money(d.c)} + ${money(I)} = <b>$${money(M)}</b>`;
+      return {
+        html: `<b>Datos:</b> C = $${money(d.c)}, i = ${d.i}% anual, t = ${d.t} ${etiquetaUnidad(un)} (${r4(tAnios)} años).<br>
+               <b>Paso 1:</b> I = ${money(d.c)} × ${r4(d.i/100)} × ${r4(tAnios)} = <b>$${money(I)}</b><br>
+               <b>Paso 2:</b> M = ${money(d.c)} + ${money(I)} = <b>$${money(M)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Interés Simple',
+          inicioTxt: 't = 0',
+          finTxt: `t = ${d.t} ${etiquetaUnidad(un)}`,
+          subtitulo: `i = ${d.i}% anual · I = $${money(I)}`,
+          resumen: `M = $${money(M)}`,
+          flujos: [
+            {pos:0, val:-d.c, label:`C = $${money(d.c)}`, color:'#d33'},
+            {pos:1, val:M, label:`M = $${money(M)}`, color:'#14624b'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't2',
     titulo: '2. Descuento Simple',
     bloque: 'Unidad 1',
+    foco: 'Tema a desarrollarse: Descuento Simple sobre valor nominal y valor líquido según tiempo t.',
+    recordar: 'Parte importante que debes recordar siempre: el descuento simple se calcula sobre el valor nominal o monto (M) y al cambiar t (meses, semanas, días, años u horas) cambia directamente D y VT.',
     concepto: 'Operación financiera en la que se anticipa el cobro de un documento (pagaré o letra de cambio) antes de su vencimiento, restando al valor nominal o monto (M) un descuento calculado sobre dicho valor.',
     formulas: ['D = M · d · t', 'VT = M − D = M · (1 − d · t)'],
-    enunciado: 'Una empresa descuenta un pagaré con valor nominal M ($) faltando t (días) para su vencimiento (año comercial 360 días), a una tasa de descuento comercial d (% anual). Halla el descuento y el valor líquido recibido.',
+    enunciado: 'Una empresa descuenta un pagaré con valor nominal M ($) faltando un tiempo t (elige meses, semanas, días, años u horas) para su vencimiento, a una tasa de descuento anual d (%). Halla el descuento y el valor líquido recibido.',
     inputs: [
       {k:'m', l:'Valor nominal M ($)', v:4000},
       {k:'d', l:'Tasa descuento d (%)', v:15},
-      {k:'t', l:'Días anticipados (t)', v:60}
+      {k:'t', l:'Tiempo t', v:60, timeUnit:'dias'}
     ],
-    calc(d){
-      const tAnios = d.t / 360;
+    calc(d, u){
+      const un = u.t || 'dias';
+      const tAnios = convertirAAnios(d.t, un);
       const D = d.m * (d.d/100) * tAnios;
       const VT = d.m - D;
-      return `<b>Datos:</b> M = $${money(d.m)}, d = ${d.d}% anual, t = ${d.t}/360 = ${r4(tAnios)} años.<br>
-              <b>Paso 1:</b> D = ${money(d.m)} × ${r4(d.d/100)} × ${r4(tAnios)} = <b>$${money(D)}</b><br>
-              <b>Paso 2:</b> Valor Líquido (VT) = ${money(d.m)} − ${money(D)} = <b>$${money(VT)}</b>`;
+      return {
+        html: `<b>Datos:</b> M = $${money(d.m)}, d = ${d.d}% anual, t = ${d.t} ${etiquetaUnidad(un)} (${r4(tAnios)} años).<br>
+               <b>Paso 1:</b> D = ${money(d.m)} × ${r4(d.d/100)} × ${r4(tAnios)} = <b>$${money(D)}</b><br>
+               <b>Paso 2:</b> Valor Líquido (VT) = ${money(d.m)} − ${money(D)} = <b>$${money(VT)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Descuento Simple',
+          inicioTxt: 'Hoy (anticipo)',
+          finTxt: `Venc. (${d.t} ${etiquetaUnidad(un)})`,
+          subtitulo: `Descuento D = $${money(D)} · d = ${d.d}%`,
+          resumen: `VT = $${money(VT)}`,
+          flujos: [
+            {pos:0, val:VT, label:`VT = $${money(VT)}`, color:'#14624b'},
+            {pos:1, val:-d.m, label:`M = $${money(d.m)}`, color:'#b86e00'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't3',
     titulo: '3. Diagrama de Tiempo',
     bloque: 'Unidad 1',
+    foco: 'Tema a desarrollarse: Diagrama de Tiempo y traslado de ingresos y egresos en el horizonte temporal.',
+    recordar: 'Parte importante que debes recordar siempre: ingresos van hacia arriba (+), egresos hacia abajo (−) y cualquier traslado en el tiempo debe respetar la unidad elegida.',
     concepto: 'Es una representación gráfica en una línea horizontal dividida en períodos donde se ubican los ingresos (flujos positivos, hacia arriba) y los egresos (flujos negativos, hacia abajo) para visualizar cómo cambia el dinero en el tiempo.',
     formulas: ['Flujo neto en período k = Ingresos_k − Egresos_k', 'Traslado en el tiempo: M = C(1 + i·t)  |  C = M / (1 + i·t)'],
-    enunciado: 'En un diagrama de tiempo mensual se registra un ingreso inicial de I0 ($) en t = 0 y un egreso de E1 ($) al final del mes 1, con una tasa simple mensual i (%). Calcula el flujo neto en t = 0 y su equivalente al final del mes 3.',
+    enunciado: 'En un diagrama de tiempo se registra un ingreso inicial de I0 ($) en t = 0 y un egreso de E1 ($) en el período 1, con una tasa anual i (%) y plazo t (elige meses, semanas, días, años u horas). Calcula el flujo neto inicial y su valor equivalente.',
     inputs: [
       {k:'i0', l:'Ingreso en t=0 ($)', v:1500},
-      {k:'e1', l:'Egreso en mes 1 ($)', v:500},
-      {k:'im', l:'Tasa mensual i (%)', v:1.5}
+      {k:'e1', l:'Egreso en período 1 ($)', v:500},
+      {k:'i', l:'Tasa anual i (%)', v:18},
+      {k:'t', l:'Tiempo t', v:3, timeUnit:'meses'}
     ],
-    calc(d){
-      const r = d.im / 100;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const tAnios = convertirAAnios(d.t, un);
       const neto0 = d.i0 - d.e1;
-      const vf3 = neto0 * (1 + r * 3);
-      return `<b>Diagrama (t = 0 a 3 meses):</b> Ingreso en 0 = $${money(d.i0)}, Egreso en 1 = $${money(d.e1)}.<br>
-              <b>Paso 1 (Saldo inicial neto):</b> $${money(d.i0)} − $${money(d.e1)} = <b>$${money(neto0)}</b><br>
-              <b>Paso 2 (Valor en mes 3):</b> $${money(neto0)} × (1 + ${r4(r)} × 3) = <b>$${money(vf3)}</b>`;
+      const vf = neto0 * (1 + (d.i/100) * tAnios);
+      return {
+        html: `<b>Diagrama (t = 0 a ${d.t} ${etiquetaUnidad(un)}):</b> Ingreso en 0 = $${money(d.i0)}, Egreso en 1 = $${money(d.e1)}.<br>
+               <b>Paso 1 (Saldo inicial neto):</b> $${money(d.i0)} − $${money(d.e1)} = <b>$${money(neto0)}</b><br>
+               <b>Paso 2 (Valor en ${d.t} ${etiquetaUnidad(un)}):</b> $${money(neto0)} × (1 + ${r4(d.i/100)} × ${r4(tAnios)}) = <b>$${money(vf)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: `Diagrama dinámico · Línea de Tiempo (${d.t} ${etiquetaUnidad(un)})`,
+          inicioTxt: 't = 0',
+          finTxt: `${d.t} ${etiquetaUnidad(un)}`,
+          subtitulo: `i = ${d.i}% anual · Neto inicial = $${money(neto0)}`,
+          resumen: `VF = $${money(vf)}`,
+          flujos: [
+            {pos:0, val:d.i0, label:`+$${money(d.i0)}`, periodo:'t=0', color:'#14624b'},
+            {pos:0.35, val:-d.e1, label:`-$${money(d.e1)}`, periodo:'p=1', color:'#d33'},
+            {pos:1, val:vf, label:`VF=$${money(vf)}`, periodo:`${d.t}${etiquetaUnidad(un)[0]}`, color:'#1f7aa6'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't4',
     titulo: '4. Ecuaciones Equivalentes',
     bloque: 'Unidad 1',
+    foco: 'Tema a desarrollarse: Ecuaciones Equivalentes entre pagos en distintos momentos del tiempo.',
+    recordar: 'Parte importante que debes recordar siempre: dos pagos son equivalentes si tienen el mismo valor económico al llevarlos a la misma fecha bajo la tasa pactada.',
     concepto: 'Dos o más flujos o conjuntos de pagos son equivalentes cuando, al trasladarlos al mismo instante de tiempo (fecha focal) bajo una tasa de interés dada, tienen el mismo valor económico.',
     formulas: ['Valor_A(FF) = Valor_B(FF)', 'C = M / (1 + i·t)  |  M = C · (1 + i·t)'],
-    enunciado: 'Un pago de P1 ($) vence hoy (mes 0). Se desea saber a qué monto equivalente P2 ($) corresponde dentro de n (meses) bajo una tasa de interés simple mensual i (%).',
+    enunciado: 'Un pago de P1 ($) vence hoy (t = 0). Se desea saber a qué monto equivalente P2 ($) corresponde transcurrido un tiempo t (elige meses, semanas, días, años u horas) a una tasa anual i (%).',
     inputs: [
       {k:'p1', l:'Pago hoy P1 ($)', v:2000},
-      {k:'im', l:'Tasa mensual i (%)', v:2},
-      {k:'n', l:'Meses transcurridos n', v:5}
+      {k:'i', l:'Tasa anual i (%)', v:24},
+      {k:'t', l:'Tiempo t', v:5, timeUnit:'meses'}
     ],
-    calc(d){
-      const r = d.im / 100;
-      const p2 = d.p1 * (1 + r * d.n);
-      return `<b>Equivalencia a ${d.n} meses:</b> P2 = ${money(d.p1)} × (1 + ${r4(r)} × ${d.n})<br>
-              <b>Resultado:</b> Monto equivalente en el mes ${d.n} = <b>$${money(p2)}</b>`;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const tAnios = convertirAAnios(d.t, un);
+      const p2 = d.p1 * (1 + (d.i/100) * tAnios);
+      return {
+        html: `<b>Equivalencia a ${d.t} ${etiquetaUnidad(un)}:</b> P2 = ${money(d.p1)} × (1 + ${r4(d.i/100)} × ${r4(tAnios)})<br>
+               <b>Resultado:</b> Monto equivalente en ${d.t} ${etiquetaUnidad(un)} = <b>$${money(p2)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Ecuaciones Equivalentes',
+          inicioTxt: 't = 0',
+          finTxt: `${d.t} ${etiquetaUnidad(un)}`,
+          subtitulo: `Tasa anual i = ${d.i}% · t = ${r4(tAnios)} años`,
+          resumen: `P2 = $${money(p2)}`,
+          flujos: [
+            {pos:0, val:-d.p1, label:`P1 = $${money(d.p1)}`, color:'#1f7aa6'},
+            {pos:1, val:p2, label:`P2 = $${money(p2)}`, color:'#14624b'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't5',
     titulo: '5. Ecuaciones de Valor',
     bloque: 'Unidad 1',
+    foco: 'Tema a desarrollarse: Ecuaciones de Valor e igualdad de obligaciones en fecha focal.',
+    recordar: 'Parte importante que debes recordar siempre: suma de deudas en la fecha focal = suma de pagos en la fecha focal.',
     concepto: 'Es una igualdad planteada en una fecha focal (FF) donde la suma de las obligaciones (deudas) llevadas a esa fecha es igual a la suma de los nuevos pagos o abonos llevados a la misma fecha para reestructurar una deuda.',
     formulas: ['Σ Deudas llevadas a FF = Σ Nuevos pagos llevados a FF', 'M = C(1 + i·t)  |  C = M / (1 + i·t)'],
-    enunciado: 'Una deuda de D1 ($) vence en 2 meses y otra de D2 ($) vence en 6 meses. Se acuerda pagarlas con un pago único X en el mes 4 (Fecha Focal = mes 4) a interés simple anual i (%). Calcula X.',
+    enunciado: 'Una deuda de D1 ($) vence en t1 y otra de D2 ($) en t2. Se acuerda pagarlas con un pago único X en la fecha focal t (elige meses, semanas, días, años u horas) a tasa anual i (%). Calcula X.',
     inputs: [
-      {k:'d1', l:'Deuda 1 (mes 2) $', v:1200},
-      {k:'d2', l:'Deuda 2 (mes 6) $', v:1800},
-      {k:'i', l:'Tasa anual i (%)', v:18}
+      {k:'d1', l:'Deuda 1 ($)', v:1200},
+      {k:'d2', l:'Deuda 2 ($)', v:1800},
+      {k:'i', l:'Tasa anual i (%)', v:18},
+      {k:'t', l:'Fecha focal t', v:4, timeUnit:'meses'}
     ],
-    calc(d){
+    calc(d, u){
+      const un = u.t || 'meses';
+      const tFF = convertirAAnios(d.t, un);
+      const t1 = convertirAAnios(2, un);
+      const t2 = convertirAAnios(6, un);
       const r = d.i / 100;
-      const v1 = d.d1 * (1 + r * (2/12));
-      const v2 = d.d2 / (1 + r * (2/12));
+      const v1 = tFF >= t1 ? d.d1 * (1 + r * (tFF - t1)) : d.d1 / (1 + r * (t1 - tFF));
+      const v2 = tFF >= t2 ? d.d2 * (1 + r * (tFF - t2)) : d.d2 / (1 + r * (t2 - tFF));
       const X = v1 + v2;
-      return `<b>Fecha Focal (FF = Mes 4):</b> Deuda 1 avanza 2 meses; Deuda 2 retrocede 2 meses.<br>
-              <b>Paso 1:</b> D1 en mes 4 = ${money(d.d1)} × (1 + ${r4(r)}×2/12) = <b>$${money(v1)}</b><br>
-              <b>Paso 2:</b> D2 en mes 4 = ${money(d.d2)} / (1 + ${r4(r)}×2/12) = <b>$${money(v2)}</b><br>
-              <b>Ecuación de valor:</b> X = $${money(v1)} + $${money(v2)} = <b>$${money(X)}</b>`;
+      return {
+        html: `<b>Fecha Focal (t = ${d.t} ${etiquetaUnidad(un)}):</b> D1 en FF = <b>$${money(v1)}</b>, D2 en FF = <b>$${money(v2)}</b>.<br>
+               <b>Ecuación de valor:</b> X = $${money(v1)} + $${money(v2)} = <b>$${money(X)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: `Diagrama dinámico · Ecuación de Valor (FF = ${d.t} ${etiquetaUnidad(un)})`,
+          inicioTxt: 'Inicio',
+          finTxt: `FF (${d.t} ${etiquetaUnidad(un)})`,
+          subtitulo: `i = ${d.i}% anual · D1=$${money(d.d1)} · D2=$${money(d.d2)}`,
+          resumen: `X = $${money(X)}`,
+          flujos: [
+            {pos:0.2, val:-d.d1, label:`D1=$${money(d.d1)}`, color:'#d33'},
+            {pos:0.8, val:-d.d2, label:`D2=$${money(d.d2)}`, color:'#d33'},
+            {pos:1, val:X, label:`X=$${money(X)}`, color:'#14624b'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't6',
     titulo: '6. Interés Compuesto',
     bloque: 'Unidad 2',
+    foco: 'Tema a desarrollarse: Interés Compuesto con Capital C, tasa anual i y tiempo t en distintas unidades.',
+    recordar: 'Parte importante que debes recordar siempre: en interés compuesto los intereses se capitalizan y el exponente n refleja la cantidad de períodos transcurridos según la unidad de tiempo.',
     concepto: 'Es aquel en el cual los intereses generados al final de cada período se suman al capital anterior, formando un nuevo capital que genera intereses en los siguientes períodos (capitalización compuesta).',
     formulas: ['M = C · (1 + i)ⁿ', 'C = M / (1 + i)ⁿ', 'I = M − C'],
-    enunciado: 'Se invierte un capital C ($) a una tasa por período i (%) durante n (períodos) bajo interés compuesto. Determina el monto compuesto final (M) y el interés compuesto ganado (I).',
+    enunciado: 'Se invierte un Capital C ($) a una Tasa anual i (%) durante un Tiempo t (elige meses, semanas, días, años u horas) con capitalización correspondiente al período. Determina el monto compuesto final (M) y el interés compuesto ganado (I).',
     inputs: [
       {k:'c', l:'Capital C ($)', v:3000},
-      {k:'i', l:'Tasa por período i (%)', v:1.5},
-      {k:'n', l:'Número de períodos n', v:12}
+      {k:'i', l:'Tasa anual i (%)', v:18},
+      {k:'t', l:'Tiempo t', v:12, timeUnit:'meses'}
     ],
-    calc(d){
-      const r = d.i / 100;
-      const M = d.c * Math.pow(1 + r, d.n);
+    calc(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i / 100) / fact;
+      const M = d.c * Math.pow(1 + ip, n);
       const I = M - d.c;
-      return `<b>Datos:</b> C = $${money(d.c)}, i = ${d.i}% (${r4(r)}), n = ${d.n} períodos.<br>
-              <b>Paso 1:</b> M = ${money(d.c)} × (1 + ${r4(r)})^${d.n} = <b>$${money(M)}</b><br>
-              <b>Paso 2:</b> Interés ganado I = ${money(M)} − ${money(d.c)} = <b>$${money(I)}</b>`;
+      return {
+        html: `<b>Datos:</b> C = $${money(d.c)}, Tasa anual i = ${d.i}%, t = ${n} ${etiquetaUnidad(un)} (i_período = ${r4(ip*100)}%).<br>
+               <b>Paso 1:</b> M = ${money(d.c)} × (1 + ${r4(ip)})^${n} = <b>$${money(M)}</b><br>
+               <b>Paso 2:</b> Interés compuesto ganado I = ${money(M)} − ${money(d.c)} = <b>$${money(I)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Interés Compuesto',
+          inicioTxt: 't = 0',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `i anual = ${d.i}% · I = $${money(I)}`,
+          resumen: `M = $${money(M)}`,
+          flujos: [
+            {pos:0, val:-d.c, label:`C = $${money(d.c)}`, color:'#d33'},
+            {pos:1, val:M, label:`M = $${money(M)}`, color:'#14624b'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't7',
     titulo: '7. Tasas Equivalentes, Efectiva y Nominal',
     bloque: 'Unidad 2',
+    foco: 'Tema a desarrollarse: Tasa Nominal (j), Tasa Efectiva Anual (TEA) y tasas equivalentes.',
+    recordar: 'Parte importante que debes recordar siempre: nunca compares directamente dos tasas nominales sin convertirlas primero a tasa efectiva.',
     concepto: 'La <b>tasa nominal (j)</b> es una tasa anual de referencia dividida entre m períodos al año. La <b>tasa efectiva (TEA)</b> mide el rendimiento real anual con capitalización. Dos tasas son <b>equivalentes</b> si producen el mismo monto en el mismo plazo.',
     formulas: ['i_período = j / m', 'TEA = (1 + j / m)ᵐ − 1', 'i_eq = (1 + TEA)^(1/m₂) − 1'],
     enunciado: 'Dada una tasa nominal anual j (%) con m capitalizaciones al año (ej. m=12 mensual), calcula la tasa por período, la Tasa Efectiva Anual (TEA) y la tasa efectiva trimestral equivalente.',
@@ -595,127 +783,249 @@ const TEMAS_DATA = [
       const ip = (d.j / 100) / mSafe;
       const tea = Math.pow(1 + ip, mSafe) - 1;
       const itrim = Math.pow(1 + tea, 1/4) - 1;
-      return `<b>Paso 1 (Tasa periódica):</b> i = ${d.j}% / ${mSafe} = <b>${r4(ip*100)}%</b> por período.<br>
-              <b>Paso 2 (Tasa Efectiva Anual):</b> TEA = (1 + ${r4(ip)})^${mSafe} − 1 = <b>${r4(tea*100)}%</b><br>
-              <b>Paso 3 (Equivalente trimestral):</b> i_trim = (1 + ${r4(tea)})^(1/4) − 1 = <b>${r4(itrim*100)}%</b>`;
+      return {
+        html: `<b>Paso 1 (Tasa periódica):</b> i = ${d.j}% / ${mSafe} = <b>${r4(ip*100)}%</b> por período.<br>
+               <b>Paso 2 (Tasa Efectiva Anual):</b> TEA = (1 + ${r4(ip)})^${mSafe} − 1 = <b>${r4(tea*100)}%</b><br>
+               <b>Paso 3 (Equivalente trimestral):</b> i_trim = (1 + ${r4(tea)})^(1/4) − 1 = <b>${r4(itrim*100)}%</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Tasas Nominal vs. Efectiva (1 Año)',
+          inicioTxt: 'Inicio año',
+          finTxt: 'Fin año (12m)',
+          subtitulo: `j = ${d.j}% (m=${mSafe}) · i_per = ${r4(ip*100)}%`,
+          resumen: `TEA = ${r4(tea*100)}%`,
+          flujos: [
+            {pos:0, val:-100, label:'Base 100%', color:'#1f7aa6'},
+            {pos:1, val:100 + tea*100, label:`${r4(100 + tea*100)}%`, color:'#14624b'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't8',
     titulo: '8. Ecuaciones de Valor Equivalente',
     bloque: 'Unidad 2',
+    foco: 'Tema a desarrollarse: Traslado compuesto de obligaciones hacia el valor presente o fecha focal.',
+    recordar: 'Parte importante que debes recordar siempre: en interés compuesto el valor presente descontado crece o decrece exponencialmente según la tasa y el tiempo.',
     concepto: 'Consiste en igualar en una fecha focal (FF) el valor actual o futuro de deudas y pagos utilizando factores de interés compuesto. En interés compuesto, el valor de la incógnita es independiente de la fecha focal elegida.',
     formulas: ['VP = VF · (1 + i)⁻ⁿ', 'VF = VP · (1 + i)ⁿ', 'Σ Deudas(FF) = Σ Pagos(FF)'],
-    enunciado: 'Una obligación de D ($) vence dentro de n (meses). Se desea conocer su valor equivalente hoy (t = 0) aplicando una tasa compuesta mensual i (%).',
+    enunciado: 'Una obligación de D ($) vence dentro de un tiempo t (elige meses, semanas, días, años u horas) a una tasa anual i (%). Calcula su valor equivalente hoy (t = 0).',
     inputs: [
       {k:'d', l:'Deuda futura D ($)', v:5000},
-      {k:'i', l:'Tasa mensual i (%)', v:1.2},
-      {k:'n', l:'Meses hasta vencimiento n', v:6}
+      {k:'i', l:'Tasa anual i (%)', v:14.4},
+      {k:'t', l:'Tiempo t', v:6, timeUnit:'meses'}
     ],
-    calc(d){
-      const r = d.i / 100;
-      const X = d.d * Math.pow(1 + r, -d.n);
-      return `<b>Fecha Focal (Hoy, t = 0):</b> Se descuenta la deuda ${d.n} meses al presente.<br>
-              <b>Fórmula:</b> X = ${money(d.d)} × (1 + ${r4(r)})^(-${d.n})<br>
-              <b>Resultado:</b> Valor equivalente hoy X = <b>$${money(X)}</b>`;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i / 100) / fact;
+      const X = d.d * Math.pow(1 + ip, -n);
+      return {
+        html: `<b>Fecha Focal (Hoy, t = 0):</b> Se descuenta la deuda durante ${n} ${etiquetaUnidad(un)} (i_período = ${r4(ip*100)}%).<br>
+               <b>Fórmula:</b> X = ${money(d.d)} × (1 + ${r4(ip)})^(-${n})<br>
+               <b>Resultado:</b> Valor equivalente hoy X = <b>$${money(X)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Valor Equivalente Compuesto',
+          inicioTxt: 'Hoy (t = 0)',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `Descuento compuesto · i anual = ${d.i}%`,
+          resumen: `X = $${money(X)}`,
+          flujos: [
+            {pos:0, val:X, label:`X = $${money(X)}`, color:'#14624b'},
+            {pos:1, val:-d.d, label:`D = $${money(d.d)}`, color:'#b86e00'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't9',
     titulo: '9. Anualidades',
     bloque: 'Unidad 3',
+    foco: 'Tema a desarrollarse: Anualidades (renta R, tasa anual i y tiempo/períodos en meses, semanas, días, años u horas).',
+    recordar: 'Parte importante que debes recordar siempre: en una anualidad vencida el primer pago ocurre al final del primer período y el último al final del plazo n.',
     concepto: 'Es una sucesión de pagos, depósitos o retiros iguales (R) efectuados a intervalos de tiempo iguales (períodos constantes) bajo una tasa de interés.',
     formulas: ['VP = R · [1 − (1 + i)⁻ⁿ] / i', 'VF = R · [(1 + i)ⁿ − 1] / i'],
-    enunciado: 'Se realizan n pagos periódicos vencidos iguales de renta R ($) con una tasa efectiva por período i (%). Calcula el Valor Presente (VP) y el Valor Futuro (VF) de la anualidad.',
+    enunciado: 'Se realizan pagos periódicos vencidos iguales de renta R ($) con una tasa anual i (%) durante un tiempo t (elige meses, semanas, días, años u horas). Calcula el Valor Presente (VP) y el Valor Futuro (VF).',
     inputs: [
       {k:'r', l:'Renta periódica R ($)', v:350},
-      {k:'i', l:'Tasa por período i (%)', v:1.5},
-      {k:'n', l:'Número de pagos n', v:12}
+      {k:'i', l:'Tasa anual i (%)', v:18},
+      {k:'t', l:'Tiempo / períodos t', v:12, timeUnit:'meses'}
     ],
-    calc(d){
-      const r = d.i / 100;
-      const vp = r !== 0 ? d.r * (1 - Math.pow(1 + r, -d.n)) / r : d.r * d.n;
-      const vf = r !== 0 ? d.r * (Math.pow(1 + r, d.n) - 1) / r : d.r * d.n;
-      return `<b>Datos:</b> R = $${money(d.r)}, i = ${d.i}% (${r4(r)}), n = ${d.n} pagos vencidos.<br>
-              <b>Valor Presente (VP):</b> <b>$${money(vp)}</b><br>
-              <b>Valor Futuro (VF):</b> <b>$${money(vf)}</b>`;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i / 100) / fact;
+      const vp = ip !== 0 ? d.r * (1 - Math.pow(1 + ip, -n)) / ip : d.r * n;
+      const vf = ip !== 0 ? d.r * (Math.pow(1 + ip, n) - 1) / ip : d.r * n;
+      const cant = Math.max(2, Math.min(6, Math.round(n) || 4));
+      const flujos = Array.from({length:cant}, (_,idx)=>({
+        pos:(idx+1)/cant,
+        val:-d.r,
+        label:`R=$${r4(d.r)}`,
+        color:'#1f7aa6'
+      }));
+      return {
+        html: `<b>Datos:</b> R = $${money(d.r)}, Tasa anual i = ${d.i}%, t = ${n} ${etiquetaUnidad(un)} (i_período = ${r4(ip*100)}%).<br>
+               <b>Valor Presente (VP):</b> <b>$${money(vp)}</b><br>
+               <b>Valor Futuro (VF):</b> <b>$${money(vf)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Anualidad Uniforme',
+          inicioTxt: 't = 0',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `i anual = ${d.i}% · VP = $${money(vp)}`,
+          resumen: `VF = $${money(vf)}`,
+          flujos
+        })
+      };
     }
   },
   {
     id: 't10',
     titulo: '10. Tipos de Anualidades',
     bloque: 'Unidad 3',
+    foco: 'Tema a desarrollarse: Tipos de Anualidades (vencida, anticipada y diferida) según tiempo t y gracia k.',
+    recordar: 'Parte importante que debes recordar siempre: la anualidad anticipada multiplica por (1 + i) respecto a la vencida, y la diferida descuenta k períodos de gracia.',
     concepto: 'Según cuándo ocurren los pagos o su inicio, se clasifican en: <b>Vencida u ordinaria</b> (al final de cada período), <b>Anticipada</b> (al inicio de cada período), <b>Diferida</b> (inicia después de un período de gracia) y <b>Perpetua</b> (sin fin).',
     formulas: ['VP_anticipada = VP_vencida · (1 + i)', 'VF_anticipada = VF_vencida · (1 + i)', 'VP_diferida = VP_vencida · (1 + i)⁻ᵏ'],
-    enunciado: 'Compara el Valor Presente de una serie de n cuotas de R ($) a una tasa i (%) por período cuando los pagos son vencidos, anticipados o diferidos k períodos de gracia.',
+    enunciado: 'Compara el Valor Presente de cuotas de R ($) a una tasa anual i (%) durante un tiempo t (elige meses, semanas, días, años u horas) con k períodos de gracia en la diferida.',
     inputs: [
       {k:'r', l:'Cuota R ($)', v:400},
-      {k:'i', l:'Tasa período i (%)', v:1.5},
-      {k:'n', l:'Número de cuotas n', v:8},
+      {k:'i', l:'Tasa anual i (%)', v:18},
+      {k:'t', l:'Tiempo / cuotas t', v:8, timeUnit:'meses'},
       {k:'k', l:'Períodos de gracia k', v:2}
     ],
-    calc(d){
-      const r = d.i / 100;
-      const vpV = r !== 0 ? d.r * (1 - Math.pow(1 + r, -d.n)) / r : d.r * d.n;
-      const vpA = vpV * (1 + r);
-      const vpD = vpV * Math.pow(1 + r, -d.k);
-      return `<b>Vencida (VP):</b> <b>$${money(vpV)}</b><br>
-              <b>Anticipada (VP × (1+i)):</b> <b>$${money(vpA)}</b><br>
-              <b>Diferida (${d.k} períodos gracia):</b> <b>$${money(vpD)}</b>`;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i / 100) / fact;
+      const vpV = ip !== 0 ? d.r * (1 - Math.pow(1 + ip, -n)) / ip : d.r * n;
+      const vpA = vpV * (1 + ip);
+      const vpD = vpV * Math.pow(1 + ip, -d.k);
+      return {
+        html: `<b>Vencida (${n} ${etiquetaUnidad(un)}):</b> <b>$${money(vpV)}</b><br>
+               <b>Anticipada (VP × (1+i)):</b> <b>$${money(vpA)}</b><br>
+               <b>Diferida (${d.k} períodos gracia):</b> <b>$${money(vpD)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Tipos de Anualidades (VP)',
+          inicioTxt: 't = 0',
+          finTxt: `k=${d.k} + ${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `Cuota R = $${money(d.r)} · i anual = ${d.i}%`,
+          resumen: `VP_Dif = $${money(vpD)}`,
+          flujos: [
+            {pos:0.15, val:vpA, label:`Ant $${money(vpA)}`, color:'#14624b'},
+            {pos:0.5, val:vpV, label:`Venc $${money(vpV)}`, color:'#1f7aa6'},
+            {pos:0.85, val:vpD, label:`Dif $${money(vpD)}`, color:'#b86e00'}
+          ]
+        })
+      };
     }
   },
   {
     id: 't11',
     titulo: '11. Gradientes',
     bloque: 'Unidad 3',
+    foco: 'Tema a desarrollarse: Gradientes (flujo base A, variación G, tasa anual i y tiempo t).',
+    recordar: 'Parte importante que debes recordar siempre: el gradiente suma un incremento constante G en cada período a partir del segundo flujo.',
     concepto: 'Es una serie de flujos de efectivo periódicos que cambian de un período a otro siguiendo una ley de variación definida (creciente o decreciente), permitiendo hallar su valor presente o futuro mediante factores.',
     formulas: ['VP_Aritmético = A·[(1-(1+i)⁻ⁿ)/i] + (G/i)·[(1-(1+i)⁻ⁿ)/i - n(1+i)⁻ⁿ]', 'VF_Aritmético = VP_Aritmético · (1 + i)ⁿ'],
-    enunciado: 'Un flujo inicia con un pago base A ($) al final del período 1 y aumenta en G ($ por período) durante n períodos a una tasa i (%). Calcula el Valor Presente Total y su Valor Futuro.',
+    enunciado: 'Un flujo inicia con un pago base A ($) y aumenta en G ($ por período) durante un tiempo t (elige meses, semanas, días, años u horas) a una tasa anual i (%). Calcula el Valor Presente Total y su Valor Futuro.',
     inputs: [
       {k:'a', l:'Pago base A ($)', v:500},
       {k:'g', l:'Variación G ($)', v:50},
-      {k:'i', l:'Tasa período i (%)', v:2},
-      {k:'n', l:'Períodos n', v:6}
+      {k:'i', l:'Tasa anual i (%)', v:24},
+      {k:'t', l:'Tiempo / períodos t', v:6, timeUnit:'meses'}
     ],
-    calc(d){
-      const r = d.i / 100;
-      const fa = r !== 0 ? (1 - Math.pow(1 + r, -d.n)) / r : d.n;
+    calc(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i / 100) / fact;
+      const fa = ip !== 0 ? (1 - Math.pow(1 + ip, -n)) / ip : n;
       const vpBase = d.a * fa;
-      const vpGrad = r !== 0 ? (d.g / r) * (fa - d.n * Math.pow(1 + r, -d.n)) : 0;
+      const vpGrad = ip !== 0 ? (d.g / ip) * (fa - n * Math.pow(1 + ip, -n)) : 0;
       const vpTot = vpBase + vpGrad;
-      const vfTot = vpTot * Math.pow(1 + r, d.n);
-      return `<b>Base + Gradiente:</b> VP_base = $${money(vpBase)} + VP_gradiente = $${money(vpGrad)}<br>
-              <b>Valor Presente Total (VP):</b> <b>$${money(vpTot)}</b><br>
-              <b>Valor Futuro Equivalente (VF):</b> <b>$${money(vfTot)}</b>`;
+      const vfTot = vpTot * Math.pow(1 + ip, n);
+      const pasos = 5;
+      const flujos = Array.from({length:pasos}, (_,idx)=>{
+        const k = idx + 1;
+        const cuota = d.a + (k - 1) * d.g;
+        return {pos:k/pasos, val:-cuota, label:`$${r4(cuota)}`, color:'#7a4fb0'};
+      });
+      return {
+        html: `<b>Base + Gradiente (${n} ${etiquetaUnidad(un)}):</b> VP_base = $${money(vpBase)} + VP_gradiente = $${money(vpGrad)}<br>
+               <b>Valor Presente Total (VP):</b> <b>$${money(vpTot)}</b><br>
+               <b>Valor Futuro Equivalente (VF):</b> <b>$${money(vfTot)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Serie Gradiente',
+          inicioTxt: 't = 0',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `A = $${d.a}, G = $${d.g}, i anual = ${d.i}%`,
+          resumen: `VP = $${money(vpTot)}`,
+          flujos
+        })
+      };
     }
   },
   {
     id: 't12',
     titulo: '12. Tipos de Gradientes (Aritmético y Geométrico)',
     bloque: 'Unidad 3',
+    foco: 'Tema a desarrollarse: Gradiente Aritmético (G) vs. Gradiente Geométrico (g%) según tiempo t.',
+    recordar: 'Parte importante que debes recordar siempre: el gradiente aritmético suma un valor fijo G, mientras que el geométrico aplica un porcentaje constante g.',
     concepto: 'El <b>gradiente aritmético (G)</b> aumenta o disminuye en un monto fijo en dólares cada período; el <b>gradiente geométrico (g%)</b> aumenta o disminuye en un porcentaje constante cada período.',
     formulas: ['Aritmético: VP = A·F_A + (G/i)·(F_A − n(1+i)⁻ⁿ)', 'Geométrico (i ≠ g): VP = A · [1 − ((1+g)/(1+i))ⁿ] / (i − g)'],
-    enunciado: 'Con un primer flujo A ($), tasa de interés i (%) y plazo n (períodos), compara el Valor Presente con un gradiente aritmético G ($/período) frente a un gradiente geométrico de tasa g (% por período).',
+    enunciado: 'Con un primer flujo A ($), tasa anual i (%) y tiempo t (elige meses, semanas, días, años u horas), compara el Valor Presente con gradiente aritmético G ($) frente a gradiente geométrico g (%).',
     inputs: [
       {k:'a', l:'Primer flujo A ($)', v:500},
       {k:'g', l:'Gradiente aritmético G ($)', v:40},
       {k:'pct', l:'Gradiente geométrico g (%)', v:5},
-      {k:'i', l:'Tasa interés i (%)', v:8},
-      {k:'n', l:'Períodos n', v:5}
+      {k:'i', l:'Tasa anual i (%)', v:8},
+      {k:'t', l:'Tiempo / períodos t', v:5, timeUnit:'anios'}
     ],
-    calc(d){
-      const r = d.i / 100;
+    calc(d, u){
+      const un = u.t || 'anios';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i / 100) / fact;
       const gPorc = d.pct / 100;
-      const fa = r !== 0 ? (1 - Math.pow(1 + r, -d.n)) / r : d.n;
-      const vpArit = d.a * fa + (r !== 0 ? (d.g / r) * (fa - d.n * Math.pow(1 + r, -d.n)) : 0);
-      const vpGeom = Math.abs(r - gPorc) > 1e-9
-        ? d.a * (1 - Math.pow((1 + gPorc) / (1 + r), d.n)) / (r - gPorc)
-        : d.a * d.n / (1 + r);
-      return `<b>VP Gradiente Aritmético (G = $${d.g}):</b> <b>$${money(vpArit)}</b><br>
-              <b>VP Gradiente Geométrico (g = ${d.pct}%):</b> <b>$${money(vpGeom)}</b>`;
+      const fa = ip !== 0 ? (1 - Math.pow(1 + ip, -n)) / ip : n;
+      const vpArit = d.a * fa + (ip !== 0 ? (d.g / ip) * (fa - n * Math.pow(1 + ip, -n)) : 0);
+      const vpGeom = Math.abs(ip - gPorc) > 1e-9
+        ? d.a * (1 - Math.pow((1 + gPorc) / (1 + ip), n)) / (ip - gPorc)
+        : d.a * n / (1 + ip);
+      return {
+        html: `<b>VP Gradiente Aritmético (G = $${d.g}):</b> <b>$${money(vpArit)}</b><br>
+               <b>VP Gradiente Geométrico (g = ${d.pct}%):</b> <b>$${money(vpGeom)}</b>`,
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama dinámico · Gradiente Aritmético vs. Geométrico',
+          inicioTxt: 'Hoy (VP)',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `A = $${d.a} · i anual = ${d.i}% · G = $${d.g} · g = ${d.pct}%`,
+          resumen: `Arit: $${money(vpArit)} | Geom: $${money(vpGeom)}`,
+          flujos: [
+            {pos:0.3, val:-vpArit, label:`Arit $${money(vpArit)}`, color:'#7a4fb0'},
+            {pos:0.75, val:-vpGeom, label:`Geom $${money(vpGeom)}`, color:'#1f7aa6'}
+          ]
+        })
+      };
     }
   }
 ];
+
+function mostrarMensajeFlotanteTema(t){
+  const box = $('tema_float');
+  if (!box || !t) return;
+  box.innerHTML = `<b><i class="fa-solid fa-bookmark"></i> ${esc(t.titulo)}</b><span>${esc(t.foco)}</span><em>${esc(t.recordar)}</em>`;
+  box.classList.add('show');
+}
+function ocultarMensajeFlotanteTema(){
+  const box = $('tema_float');
+  if (box) box.classList.remove('show');
+}
 
 let filtroUnidad = 'Todas';
 function renderTemas(){
@@ -725,7 +1035,7 @@ function renderTemas(){
 
   const lista = filtroUnidad === 'Todas' ? TEMAS_DATA : TEMAS_DATA.filter(t => t.bloque === filtroUnidad);
   $('temas_contenedor').innerHTML = lista.map(t => `
-    <article class="tema-card">
+    <article class="tema-card" data-tid-card="${t.id}" tabindex="0">
       <div class="tema-head">
         <h3>${t.titulo}</h3>
         <span class="tema-badge">${t.bloque}</span>
@@ -744,28 +1054,50 @@ function renderTemas(){
         <h4><i class="fa-solid fa-pen-to-square"></i> Ejercicio Propuesto Interactivo (cambia los datos)</h4>
         <p class="ej-enunciado">${t.enunciado}</p>
         <div class="ej-inputs">
-          ${t.inputs.map(inp => `<div><label>${inp.l}</label><input type="number" step="any" data-tid="${t.id}" data-k="${inp.k}" value="${inp.v}"></div>`).join('')}
+          ${t.inputs.map(inp => inp.timeUnit
+            ? `<div><label>${inp.l}</label><div class="t-combo"><input type="number" step="any" data-tid="${t.id}" data-k="${inp.k}" value="${inp.v}"><select data-tid="${t.id}" data-u="${inp.k}" aria-label="Unidad de ${inp.l}">${UNIDADES_TIEMPO.map(u => `<option value="${u.v}" ${u.v===inp.timeUnit?'selected':''}>${u.l}</option>`).join('')}</select></div></div>`
+            : `<div><label>${inp.l}</label><input type="number" step="any" data-tid="${t.id}" data-k="${inp.k}" value="${inp.v}"></div>`
+          ).join('')}
         </div>
         <div class="ej-res" id="res_${t.id}"></div>
+        <div class="tema-dg" id="dg_${t.id}"></div>
       </div>
     </article>
   `).join('');
 
   lista.forEach(t => recalcularTema(t));
-  $('temas_contenedor').querySelectorAll('input[data-tid]').forEach(inp => {
-    inp.oninput = () => {
-      const t = TEMAS_DATA.find(x => x.id === inp.dataset.tid);
-      if (t) recalcularTema(t);
+  $('temas_contenedor').querySelectorAll('input[data-tid], select[data-tid]').forEach(el => {
+    const handler = () => {
+      const t = TEMAS_DATA.find(x => x.id === el.dataset.tid);
+      if (t) {
+        recalcularTema(t);
+        mostrarMensajeFlotanteTema(t);
+      }
     };
+    el.oninput = handler;
+    el.onchange = handler;
   });
+  $('temas_contenedor').querySelectorAll('[data-tid-card]').forEach(card => {
+    const t = TEMAS_DATA.find(x => x.id === card.dataset.tidCard);
+    card.addEventListener('mouseenter', () => mostrarMensajeFlotanteTema(t));
+    card.addEventListener('focusin', () => mostrarMensajeFlotanteTema(t));
+  });
+  $('temas_contenedor').addEventListener('mouseleave', ocultarMensajeFlotanteTema);
 }
 function recalcularTema(t){
   const datos = {};
+  const unidades = {};
   t.inputs.forEach(inp => {
     const el = $('temas_contenedor').querySelector(`input[data-tid="${t.id}"][data-k="${inp.k}"]`);
     datos[inp.k] = parseFloat(el.value) || 0;
+    if (inp.timeUnit) {
+      const sel = $('temas_contenedor').querySelector(`select[data-tid="${t.id}"][data-u="${inp.k}"]`);
+      unidades[inp.k] = sel ? sel.value : inp.timeUnit;
+    }
   });
-  $('res_' + t.id).innerHTML = t.calc(datos);
+  const out = t.calc(datos, unidades);
+  $('res_' + t.id).innerHTML = out.html;
+  $('dg_' + t.id).innerHTML = out.svg;
 }
 renderTemas();
 
@@ -913,65 +1245,157 @@ document.addEventListener('click', async e => {
 $('lb').onclick = () => $('lb').style.display = 'none';
 store.sub(arr => { posts = arr; render(); });
 
-/* ====== CALCULADORAS CON DIAGRAMA DE FLUJO ====== */
+/* ====== CALCULADORAS CON UNIDADES DE TIEMPO Y DIAGRAMA DINÁMICO ====== */
 const CALCS = [
   {
     id:'is', nom:'Interés Simple',
-    campos:[{k:'c',l:'Capital C ($)',v:2000},{k:'i',l:'Tasa anual i (%)',v:12},{k:'t',l:'Tiempo t (años)',v:1.5}],
-    run(d){
-      const I = d.c * (d.i/100) * d.t, M = d.c + I;
+    campos:[
+      {k:'c',l:'Capital C ($)',v:2000},
+      {k:'i',l:'Tasa anual i (%)',v:12},
+      {k:'t',l:'Tiempo t',v:18,timeUnit:'meses'}
+    ],
+    run(d, u){
+      const un = u.t || 'meses';
+      const tAnios = convertirAAnios(d.t, un);
+      const I = d.c * (d.i/100) * tAnios, M = d.c + I;
       return {
         res:[{l:'Interés (I)',v:'$'+money(I)},{l:'Monto Final (M)',v:'$'+money(M)}],
-        pasos:[`Identificamos datos: C = $${money(d.c)}, i = ${d.i}% (${r4(d.i/100)}), t = ${d.t} años.`,`Aplicamos I = C · i · t = ${money(d.c)} × ${r4(d.i/100)} × ${d.t} = $${money(I)}.`,`Calculamos el monto M = C + I = $${money(d.c)} + $${money(I)} = $${money(M)}.`],
-        svg:`<svg viewBox="0 0 600 160"><line x1="60" y1="95" x2="540" y2="95" stroke="#0b3b2e" stroke-width="3"/><line x1="60" y1="95" x2="60" y2="140" stroke="#d33" stroke-width="3"/><text x="60" y="155" text-anchor="middle" font-size="13" fill="#d33" font-weight="bold">C = $${money(d.c)}</text><line x1="540" y1="95" x2="540" y2="35" stroke="#14624b" stroke-width="3"/><text x="540" y="25" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">M = $${money(M)}</text><text x="300" y="80" text-anchor="middle" font-size="13" fill="#5d6e66">t = ${d.t} años · i = ${d.i}%</text></svg>`
+        pasos:[`Datos: C = $${money(d.c)}, i = ${d.i}% anual, t = ${d.t} ${etiquetaUnidad(un)} (${r4(tAnios)} años).`,`Aplicamos I = C · i · t = ${money(d.c)} × ${r4(d.i/100)} × ${r4(tAnios)} = $${money(I)}.`,`Calculamos el monto M = C + I = $${money(d.c)} + $${money(I)} = $${money(M)}.`],
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama de flujo · Interés Simple',
+          inicioTxt: 't = 0',
+          finTxt: `${d.t} ${etiquetaUnidad(un)}`,
+          subtitulo: `i = ${d.i}% · I = $${money(I)}`,
+          resumen: `M = $${money(M)}`,
+          flujos: [
+            {pos:0, val:-d.c, label:`C = $${money(d.c)}`, color:'#d33'},
+            {pos:1, val:M, label:`M = $${money(M)}`, color:'#14624b'}
+          ]
+        })
       };
     }
   },
   {
     id:'ds', nom:'Descuento Simple',
-    campos:[{k:'m',l:'Valor Nominal M ($)',v:5000},{k:'d',l:'Tasa descuento d (%)',v:14},{k:'t',l:'Tiempo t (años)',v:0.25}],
-    run(d){
-      const D = d.m * (d.d/100) * d.t, VT = d.m - D;
+    campos:[
+      {k:'m',l:'Valor Nominal M ($)',v:5000},
+      {k:'d',l:'Tasa anual d (%)',v:14},
+      {k:'t',l:'Tiempo t',v:90,timeUnit:'dias'}
+    ],
+    run(d, u){
+      const un = u.t || 'dias';
+      const tAnios = convertirAAnios(d.t, un);
+      const D = d.m * (d.d/100) * tAnios, VT = d.m - D;
       return {
         res:[{l:'Descuento (D)',v:'$'+money(D)},{l:'Valor Líquido (VT)',v:'$'+money(VT)}],
-        pasos:[`Datos: M = $${money(d.m)}, d = ${d.d}%, t = ${d.t} años.`,`Descuento comercial D = M · d · t = ${money(d.m)} × ${r4(d.d/100)} × ${d.t} = $${money(D)}.`,`Valor de transacción VT = M − D = $${money(d.m)} − $${money(D)} = $${money(VT)}.`],
-        svg:`<svg viewBox="0 0 600 160"><line x1="60" y1="95" x2="540" y2="95" stroke="#0b3b2e" stroke-width="3"/><line x1="60" y1="95" x2="60" y2="40" stroke="#14624b" stroke-width="3"/><text x="60" y="28" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">VT = $${money(VT)}</text><line x1="540" y1="95" x2="540" y2="140" stroke="#b86e00" stroke-width="3"/><text x="540" y="155" text-anchor="middle" font-size="13" fill="#b86e00" font-weight="bold">M = $${money(d.m)}</text><text x="300" y="80" text-anchor="middle" font-size="13" fill="#5d6e66">D = $${money(D)} (t = ${d.t} años)</text></svg>`
+        pasos:[`Datos: M = $${money(d.m)}, d = ${d.d}% anual, t = ${d.t} ${etiquetaUnidad(un)} (${r4(tAnios)} años).`,`Descuento D = M · d · t = ${money(d.m)} × ${r4(d.d/100)} × ${r4(tAnios)} = $${money(D)}.`,`Valor de transacción VT = M − D = $${money(d.m)} − $${money(D)} = $${money(VT)}.`],
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama de flujo · Descuento Simple',
+          inicioTxt: 'Hoy',
+          finTxt: `${d.t} ${etiquetaUnidad(un)}`,
+          subtitulo: `D = $${money(D)} · d = ${d.d}%`,
+          resumen: `VT = $${money(VT)}`,
+          flujos: [
+            {pos:0, val:VT, label:`VT = $${money(VT)}`, color:'#14624b'},
+            {pos:1, val:-d.m, label:`M = $${money(d.m)}`, color:'#b86e00'}
+          ]
+        })
       };
     }
   },
   {
     id:'ic', nom:'Interés Compuesto',
-    campos:[{k:'c',l:'Capital C ($)',v:3000},{k:'i',l:'Tasa por período i (%)',v:2},{k:'n',l:'Períodos (n)',v:10}],
-    run(d){
-      const r = d.i/100, M = d.c * Math.pow(1+r, d.n), I = M - d.c;
+    campos:[
+      {k:'c',l:'Capital C ($)',v:3000},
+      {k:'i',l:'Tasa anual i (%)',v:24},
+      {k:'t',l:'Tiempo t',v:10,timeUnit:'meses'}
+    ],
+    run(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i/100) / fact, M = d.c * Math.pow(1+ip, n), I = M - d.c;
       return {
         res:[{l:'Monto Compuesto (M)',v:'$'+money(M)},{l:'Interés Ganado (I)',v:'$'+money(I)}],
-        pasos:[`Datos: C = $${money(d.c)}, i = ${r4(r)} por período, n = ${d.n} períodos.`,`Fórmula M = C(1 + i)ⁿ = ${money(d.c)} × (1 + ${r4(r)})^${d.n} = $${money(M)}.`,`Interés compuesto I = M − C = $${money(I)}.`],
-        svg:`<svg viewBox="0 0 600 160"><line x1="60" y1="95" x2="540" y2="95" stroke="#0b3b2e" stroke-width="3"/><line x1="60" y1="95" x2="60" y2="140" stroke="#d33" stroke-width="3"/><text x="60" y="155" text-anchor="middle" font-size="13" fill="#d33" font-weight="bold">C = $${money(d.c)}</text><line x1="540" y1="95" x2="540" y2="35" stroke="#14624b" stroke-width="3"/><text x="540" y="25" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">M = $${money(M)}</text><text x="300" y="80" text-anchor="middle" font-size="13" fill="#5d6e66">n = ${d.n} períodos · i = ${d.i}%</text></svg>`
+        pasos:[`Datos: C = $${money(d.c)}, i anual = ${d.i}%, t = ${n} ${etiquetaUnidad(un)} (i_período = ${r4(ip*100)}%).`,`Fórmula M = C(1 + i)ⁿ = ${money(d.c)} × (1 + ${r4(ip)})^${n} = $${money(M)}.`,`Interés compuesto I = M − C = $${money(I)}.`],
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama de flujo · Interés Compuesto',
+          inicioTxt: 't = 0',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `i anual = ${d.i}% · I = $${money(I)}`,
+          resumen: `M = $${money(M)}`,
+          flujos: [
+            {pos:0, val:-d.c, label:`C = $${money(d.c)}`, color:'#d33'},
+            {pos:1, val:M, label:`M = $${money(M)}`, color:'#14624b'}
+          ]
+        })
       };
     }
   },
   {
     id:'an', nom:'Anualidades',
-    campos:[{k:'r',l:'Renta R ($)',v:400},{k:'i',l:'Tasa por período i (%)',v:1.5},{k:'n',l:'Número de pagos n',v:8}],
-    run(d){
-      const r = d.i/100, vp = d.r*(1-Math.pow(1+r,-d.n))/r, vf = d.r*(Math.pow(1+r,d.n)-1)/r;
+    campos:[
+      {k:'r',l:'Renta R ($)',v:400},
+      {k:'i',l:'Tasa anual i (%)',v:18},
+      {k:'t',l:'Tiempo t',v:8,timeUnit:'meses'}
+    ],
+    run(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i/100) / fact;
+      const vp = ip !== 0 ? d.r*(1-Math.pow(1+ip,-n))/ip : d.r*n, vf = ip !== 0 ? d.r*(Math.pow(1+ip,n)-1)/ip : d.r*n;
+      const cant = Math.max(2, Math.min(6, Math.round(n) || 4));
+      const flujos = Array.from({length:cant}, (_,k)=>({
+        pos:(k+1)/cant,
+        val:-d.r,
+        label:`R=$${r4(d.r)}`,
+        color:'#1f7aa6'
+      }));
       return {
         res:[{l:'Valor Presente (VP)',v:'$'+money(vp)},{l:'Valor Futuro (VF)',v:'$'+money(vf)}],
-        pasos:[`Datos: R = $${money(d.r)}, i = ${r4(r)}, n = ${d.n} pagos vencidos.`,`VP = R·[1 − (1+i)⁻ⁿ]/i = $${money(vp)}.`,`VF = R·[(1+i)ⁿ − 1]/i = $${money(vf)}.`],
-        svg:`<svg viewBox="0 0 600 160"><line x1="50" y1="80" x2="550" y2="80" stroke="#0b3b2e" stroke-width="3"/>${[1,2,3,4,5,6].map(k=>`<line x1="${50+k*80}" y1="80" x2="${50+k*80}" y2="125" stroke="#1f7aa6" stroke-width="2.5"/><text x="${50+k*80}" y="140" text-anchor="middle" font-size="11" fill="#1f7aa6">R=$${d.r}</text>`).join('')}<text x="300" y="55" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">VP = $${money(vp)}  |  VF = $${money(vf)}</text></svg>`
+        pasos:[`Datos: R = $${money(d.r)}, i anual = ${d.i}%, t = ${n} ${etiquetaUnidad(un)} (i_período = ${r4(ip*100)}%).`,`VP = R·[1 − (1+i)⁻ⁿ]/i = $${money(vp)}.`,`VF = R·[(1+i)ⁿ − 1]/i = $${money(vf)}.`],
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama de flujo · Anualidades',
+          inicioTxt: 't = 0',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `VP = $${money(vp)} · i anual = ${d.i}%`,
+          resumen: `VF = $${money(vf)}`,
+          flujos
+        })
       };
     }
   },
   {
     id:'gr', nom:'Gradiente Aritmético',
-    campos:[{k:'a',l:'Pago base A ($)',v:500},{k:'g',l:'Gradiente G ($)',v:50},{k:'i',l:'Tasa i (%)',v:2},{k:'n',l:'Períodos n',v:6}],
-    run(d){
-      const r = d.i/100, fa = (1-Math.pow(1+r,-d.n))/r, vp = d.a*fa + (d.g/r)*(fa - d.n*Math.pow(1+r,-d.n));
+    campos:[
+      {k:'a',l:'Pago base A ($)',v:500},
+      {k:'g',l:'Gradiente G ($)',v:50},
+      {k:'i',l:'Tasa anual i (%)',v:24},
+      {k:'t',l:'Tiempo t',v:6,timeUnit:'meses'}
+    ],
+    run(d, u){
+      const un = u.t || 'meses';
+      const n = parseFloat(d.t) || 0;
+      const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
+      const ip = (d.i/100) / fact;
+      const fa = ip !== 0 ? (1-Math.pow(1+ip,-n))/ip : n, vp = d.a*fa + (ip !== 0 ? (d.g/ip)*(fa - n*Math.pow(1+ip,-n)) : 0);
+      const cant = Math.max(2, Math.min(6, Math.round(n) || 4));
+      const flujos = Array.from({length:cant}, (_,k)=>{
+        const cuota = d.a + k * d.g;
+        return {pos:(k+1)/cant, val:-cuota, label:`$${r4(cuota)}`, color:'#7a4fb0'};
+      });
       return {
         res:[{l:'Valor Presente Total',v:'$'+money(vp)}],
-        pasos:[`Datos: A = $${money(d.a)}, G = $${money(d.g)}, i = ${r4(r)}, n = ${d.n}.`,`VP_base = A · [(1−(1+i)⁻ⁿ)/i] = $${money(d.a*fa)}.`,`VP_gradiente = (G/i)·[(1−(1+i)⁻ⁿ)/i − n(1+i)⁻ⁿ] = $${money(vp - d.a*fa)}.`,`VP Total = $${money(vp)}.`],
-        svg:`<svg viewBox="0 0 600 160"><line x1="50" y1="60" x2="550" y2="60" stroke="#0b3b2e" stroke-width="3"/>${[0,1,2,3,4,5].map(k=>`<line x1="${90+k*85}" y1="60" x2="${90+k*85}" y2="${95+k*10}" stroke="#7a4fb0" stroke-width="3"/><text x="${90+k*85}" y="${110+k*10}" text-anchor="middle" font-size="11" fill="#7a4fb0">$${d.a+k*d.g}</text>`).join('')}<text x="300" y="35" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">VP Gradiente = $${money(vp)}</text></svg>`
+        pasos:[`Datos: A = $${money(d.a)}, G = $${money(d.g)}, i anual = ${d.i}%, t = ${n} ${etiquetaUnidad(un)}.`,`VP_base = A · [(1−(1+i)⁻ⁿ)/i] = $${money(d.a*fa)}.`,`VP_gradiente = (G/i)·[(1−(1+i)⁻ⁿ)/i − n(1+i)⁻ⁿ] = $${money(vp - d.a*fa)}.`,`VP Total = $${money(vp)}.`],
+        svg: svgFlujoDinamico({
+          titulo: 'Diagrama de flujo · Gradiente Aritmético',
+          inicioTxt: 't = 0',
+          finTxt: `${n} ${etiquetaUnidad(un)}`,
+          subtitulo: `A = $${d.a}, G = $${d.g}, i anual = ${d.i}%`,
+          resumen: `VP = $${money(vp)}`,
+          flujos
+        })
       };
     }
   }
@@ -982,12 +1406,20 @@ function loadCalc(c){
   $('pills').innerHTML = CALCS.map(x => `<button type="button" class="pill ${x.id===c.id?'on':''}" data-cid="${x.id}">${x.nom}</button>`).join('');
   $('pills').querySelectorAll('button').forEach(b => b.onclick = () => loadCalc(CALCS.find(x => x.id === b.dataset.cid)));
   $('c_t').textContent = c.nom;
-  $('c_f').innerHTML = c.campos.map(f => `<div><label>${f.l}</label><input type="number" step="any" id="cf_${f.k}" value="${f.v}"></div>`).join('');
+  $('c_f').innerHTML = c.campos.map(f => f.timeUnit
+    ? `<div><label>${f.l}</label>${htmlSelectorTiempo('cf_'+f.k, 'cfu_'+f.k, f.v, f.timeUnit)}</div>`
+    : `<div><label>${f.l}</label><input type="number" step="any" id="cf_${f.k}" value="${f.v}"></div>`
+  ).join('');
+  $('c_f').querySelectorAll('input, select').forEach(el => { el.oninput = runCalc; el.onchange = runCalc; });
   runCalc();
 }
 function runCalc(){
-  const d = {}; cAct.campos.forEach(f => d[f.k] = parseFloat($('cf_'+f.k).value) || 0);
-  const out = cAct.run(d);
+  const d = {}, u = {};
+  cAct.campos.forEach(f => {
+    d[f.k] = parseFloat($('cf_'+f.k).value) || 0;
+    if (f.timeUnit) u[f.k] = $('cfu_'+f.k).value;
+  });
+  const out = cAct.run(d, u);
   $('c_r').innerHTML = out.res.map(r => `<div class="rk pop"><small>${r.l}</small><b>${r.v}</b></div>`).join('');
   $('c_s').innerHTML = out.pasos.map(s => `<li>${s}</li>`).join('');
   $('c_d').innerHTML = out.svg;
@@ -1009,6 +1441,3 @@ $('fb_reset').onclick = () => { localStorage.removeItem('mf6c_fbcfg'); location.
 </script>
 </body>
 </html>
-```[cite: 3, 11]
-
-Solo cópialo, pégalo en tu `index.html` en GitHub, guarda con **Commit changes...** y recarga con **Ctrl + F5**. ¿Te gustaría revisar alguna otra cosa antes de enviarlo?
