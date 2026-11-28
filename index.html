@@ -490,26 +490,29 @@ function svgFlujoDinamico(opts){
     flujos = [],
     resumen = ''
   } = opts;
-  const W = 640, H = 185, x0 = 75, x1 = 565, yLine = 102;
+  const W = 660, H = 220, x0 = 85, x1 = 575, yLine = 124;
   const maxMag = Math.max(1, ...flujos.map(f => Math.abs(f.val || 0)));
 
   const flechas = flujos.map((f, idx) => {
-    const pos = typeof f.pos === 'number'
+    const rawPos = typeof f.pos === 'number'
       ? Math.max(0, Math.min(1, f.pos))
       : (flujos.length === 1 ? 0.5 : idx / (flujos.length - 1));
-    const x = Math.round(x0 + pos * (x1 - x0));
+    const spread = flujos.length > 2 ? 0.14 + rawPos * 0.72 : rawPos;
+    const x = Math.round(x0 + spread * (x1 - x0));
     const dir = (f.val || 0) >= 0 ? -1 : 1;
-    const mag = Math.max(24, Math.min(54, Math.round((Math.abs(f.val || 0) / maxMag) * 52)));
+    const mag = Math.max(22, Math.min(42, Math.round((Math.abs(f.val || 0) / maxMag) * 40)));
     const yTip = yLine + dir * mag;
     const col = f.color || (dir < 0 ? '#14624b' : '#d33');
-    const head = dir < 0 ? `${x - 5},${yTip + 8} ${x + 5},${yTip + 8} ${x},${yTip}` : `${x - 5},${yTip - 8} ${x + 5},${yTip - 8} ${x},${yTip}`;
-    const yLbl = dir < 0 ? yTip - 6 : yTip + 16;
+    const head = dir < 0
+      ? `${x - 5},${yTip + 7} ${x + 5},${yTip + 7} ${x},${yTip}`
+      : `${x - 5},${yTip - 7} ${x + 5},${yTip - 7} ${x},${yTip}`;
+    const yLbl = dir < 0 ? Math.max(60, yTip - 6) : Math.min(176, yTip + 15);
     const yPer = yLine + (dir < 0 ? 15 : -8);
     return `
-      <line x1="${x}" y1="${yLine}" x2="${x}" y2="${yTip}" stroke="${col}" stroke-width="3"/>
+      <line x1="${x}" y1="${yLine}" x2="${x}" y2="${yTip}" stroke="${col}" stroke-width="2.8"/>
       <polygon points="${head}" fill="${col}"/>
-      <text x="${x}" y="${yLbl}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${col}">${esc(f.label || '')}</text>
-      ${f.periodo ? `<text x="${x}" y="${yPer}" text-anchor="middle" font-size="10.5" fill="#5d6e66">${esc(f.periodo)}</text>` : ''}
+      <text x="${x}" y="${yLbl}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${esc(f.label || '')}</text>
+      ${f.periodo ? `<text x="${x}" y="${yPer}" text-anchor="middle" font-size="10" fill="#5d6e66">${esc(f.periodo)}</text>` : ''}
     `;
   }).join('');
 
@@ -521,15 +524,15 @@ function svgFlujoDinamico(opts){
       </linearGradient>
     </defs>
     <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="10" fill="url(#bgDg)" stroke="#d3e0d8"/>
-    <text x="20" y="24" font-size="12.5" font-weight="800" fill="#0b3b2e">${esc(titulo)}</text>
-    <text x="${W - 20}" y="24" text-anchor="end" font-size="11.5" font-weight="700" fill="#14624b">${esc(resumen)}</text>
-    <line x1="${x0}" y1="${yLine}" x2="${x1}" y2="${yLine}" stroke="#0b3b2e" stroke-width="3"/>
+    <text x="20" y="23" font-size="12.5" font-weight="800" fill="#0b3b2e">${esc(titulo)}</text>
+    <text x="${W - 20}" y="23" text-anchor="end" font-size="11.5" font-weight="700" fill="#14624b">${esc(resumen)}</text>
+    <text x="20" y="41" font-size="11" fill="#5d6e66">${esc(subtitulo)}</text>
+    <line x1="${x0}" y1="${yLine}" x2="${x1}" y2="${yLine}" stroke="#0b3b2e" stroke-width="2.8"/>
     <polygon points="${x1 + 8},${yLine} ${x1 - 2},${yLine - 5} ${x1 - 2},${yLine + 5}" fill="#0b3b2e"/>
     <circle cx="${x0}" cy="${yLine}" r="4.5" fill="#f2b705" stroke="#0b3b2e" stroke-width="1.5"/>
     <circle cx="${x1}" cy="${yLine}" r="4.5" fill="#f2b705" stroke="#0b3b2e" stroke-width="1.5"/>
-    <text x="${x0}" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#0b3b2e">${esc(inicioTxt)}</text>
-    <text x="${x1}" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#0b3b2e">${esc(finTxt)}</text>
-    <text x="${(x0 + x1) / 2}" y="172" text-anchor="middle" font-size="11" fill="#5d6e66">${esc(subtitulo)}</text>
+    <text x="${x0}" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#0b3b2e">${esc(inicioTxt)}</text>
+    <text x="${x1}" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#0b3b2e">${esc(finTxt)}</text>
     ${flechas}
   </svg>`;
 }
@@ -860,7 +863,7 @@ const TEMAS_DATA = [
       const ip = (d.i / 100) / fact;
       const vp = ip !== 0 ? d.r * (1 - Math.pow(1 + ip, -n)) / ip : d.r * n;
       const vf = ip !== 0 ? d.r * (Math.pow(1 + ip, n) - 1) / ip : d.r * n;
-      const cant = Math.max(2, Math.min(6, Math.round(n) || 4));
+      const cant = Math.max(2, Math.min(5, Math.round(n) || 4));
       const flujos = Array.from({length:cant}, (_,idx)=>({
         pos:(idx+1)/cant,
         val:-d.r,
@@ -949,7 +952,7 @@ const TEMAS_DATA = [
       const vpGrad = ip !== 0 ? (d.g / ip) * (fa - n * Math.pow(1 + ip, -n)) : 0;
       const vpTot = vpBase + vpGrad;
       const vfTot = vpTot * Math.pow(1 + ip, n);
-      const pasos = 5;
+      const pasos = 4;
       const flujos = Array.from({length:pasos}, (_,idx)=>{
         const k = idx + 1;
         const cuota = d.a + (k - 1) * d.g;
@@ -1345,7 +1348,7 @@ const CALCS = [
       const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
       const ip = (d.i/100) / fact;
       const vp = ip !== 0 ? d.r*(1-Math.pow(1+ip,-n))/ip : d.r*n, vf = ip !== 0 ? d.r*(Math.pow(1+ip,n)-1)/ip : d.r*n;
-      const cant = Math.max(2, Math.min(6, Math.round(n) || 4));
+      const cant = Math.max(2, Math.min(5, Math.round(n) || 4));
       const flujos = Array.from({length:cant}, (_,k)=>({
         pos:(k+1)/cant,
         val:-d.r,
@@ -1380,7 +1383,7 @@ const CALCS = [
       const fact = un === 'anios' ? 1 : un === 'meses' ? 12 : un === 'semanas' ? 52 : un === 'dias' ? 365 : 8760;
       const ip = (d.i/100) / fact;
       const fa = ip !== 0 ? (1-Math.pow(1+ip,-n))/ip : n, vp = d.a*fa + (ip !== 0 ? (d.g/ip)*(fa - n*Math.pow(1+ip,-n)) : 0);
-      const cant = Math.max(2, Math.min(6, Math.round(n) || 4));
+      const cant = Math.max(2, Math.min(5, Math.round(n) || 4));
       const flujos = Array.from({length:cant}, (_,k)=>{
         const cuota = d.a + k * d.g;
         return {pos:(k+1)/cant, val:-cuota, label:`$${r4(cuota)}`, color:'#7a4fb0'};
