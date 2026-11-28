@@ -167,7 +167,7 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
 
 <section class="stats" aria-label="Resumen">
  <div class="st"><i class="fa-solid fa-users"></i><b>5</b><span>Integrantes</span></div>
- <div class="st"><i class="fa-solid fa-book-open"></i><b>9</b><span>Temas del I Parcial</span></div>
+ <div class="st"><i class="fa-solid fa-book-open"></i><b>8</b><span>Temas del I Parcial</span></div>
  <div class="st"><i class="fa-solid fa-cloud-arrow-up"></i><b id="n_posts">0</b><span>Publicaciones en la nube</span></div>
  <div class="st"><i class="fa-solid fa-file-excel"></i><b id="n_arch">0</b><span>Archivos compartidos</span></div>
 </section>
@@ -183,7 +183,7 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
 <main>
  <section class="tab on" id="inicio">
   <h2>Integrantes del Grupo 10</h2>
-  <p class="sub">Facultad de Ciencias Agrarias · Ingeniería en Ciencias de la Computación, paralelo 6C. Para poner tu foto, sube foto1.jpg a foto5.jpg o usa el botón de cámara.</p>
+  <p class="sub">Facultad de Ciencias Agrarias · Ingeniería en Ciencias de la Computación, paralelo 6C. Usa el botón de cámara para cambiar fotos o sube foto1.jpg a foto5.jpg.</p>
   <div class="team" id="team"></div>
 
   <div class="panel" style="margin-top:24px">
@@ -208,7 +208,6 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
   </div>
  </section>
 
- <!-- NUEVA PESTAÑA: TEMAS DEL PRIMER PARCIAL (CONCEPTOS, FÓRMULAS Y EJERCICIOS INTERACTIVOS) -->
  <section class="tab" id="temas">
   <h2>Temario del Primer Parcial · Ingeniería Económica</h2>
   <p class="sub">Cada apartado incluye el <b>concepto</b>, las <b>fórmulas</b> y un <b>ejercicio propuesto interactivo</b>: modifica cualquier dato y el procedimiento y resultado se actualizarán automáticamente.</p>
@@ -307,16 +306,68 @@ function irTab(id){
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => irTab(b.dataset.t));
 $('fab').onclick = () => irTab('calc');
 
-/* ====== INTEGRANTES ====== */
+/* ====== ALMACENAMIENTO (FIREBASE) ====== */
+let CFG = FIREBASE_CONFIG; try { const g = JSON.parse(localStorage.getItem('mf6c_fbcfg')); if (g && g.projectId && g.apiKey) CFG = g; } catch (e) {}
+let db = null;
+try { if (CFG && typeof firebase !== 'undefined') { firebase.initializeApp(CFG); db = firebase.firestore(); } } catch (e) { console.error(e); }
+
+/* ====== MANEJO DE ARCHIVOS ====== */
+function leer(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=e=>ok(e.target.result);r.readAsDataURL(file)})}
+async function comprimir(file,max=600,q=.65){
+  const src = await leer(file);
+  return new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.src=src});
+}
+
+/* ====== INTEGRANTES Y FOTOS GUARDADAS EN NUBE / NAVEGADOR ====== */
 const colores = ['#14624b','#1f7aa6','#b86e00','#7a4fb0','#c2410c'];
 let site = {};
+try { const lsSite = JSON.parse(localStorage.getItem('mf6c_site')); if (lsSite) site = lsSite; } catch (e) {}
+
+function aplicarFotosGuardadas(){
+  if (site.banner) { $('banner_img').src = site.banner; $('banner_img').style.display = 'block'; }
+  if (site.logo) { $('logo_img').src = site.logo; document.querySelectorAll('.flogo').forEach(el => el.src = site.logo); }
+  renderTeam();
+}
+
+function guardarSite(){
+  try { localStorage.setItem('mf6c_site', JSON.stringify(site)); } catch (e) {}
+  if (db) {
+    db.collection('config').doc('site').set(site, { merge: true }).catch(err => console.error(err));
+  }
+}
+
+if (db) {
+  db.collection('config').doc('site').onSnapshot(doc => {
+    if (doc.exists) {
+      site = { ...site, ...doc.data() };
+      aplicarFotosGuardadas();
+    }
+  }, err => console.error(err));
+}
+
 function reveal(){const els=document.querySelectorAll('.reveal:not(.vis)');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('vis'));return}
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');io.unobserve(x.target)}}),{threshold:.1});els.forEach(e=>io.observe(e))}
 function renderTeam(){
   $('team').innerHTML = MIEMBROS.map((n,i) => `<div class="m reveal"><div class="avw"><div class="av" style="background:${colores[i]}">${ini(n)}<img src="${site['f'+i]||'foto'+(i+1)+'.jpg'}" alt="${esc(n)}" onerror="this.remove()"></div><button type="button" class="camb" data-cam="${i}" title="Cambiar foto" aria-label="Cambiar foto de ${esc(n)}"><i class="fa-solid fa-camera"></i></button></div><b>${esc(n)}</b><span>Computación 6C</span></div>`).join('');
   reveal();
 }
-renderTeam();
+aplicarFotosGuardadas();
+
+let camTarget = null;
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cam]');
+  if (c) { camTarget = 'f' + c.dataset.cam; $('pick').click(); }
+});
+$('banner_btn').onclick = () => { camTarget = 'banner'; $('pick').click(); };
+$('logo_btn').onclick = () => { camTarget = 'logo'; $('pick').click(); };
+$('pick').onchange = async () => {
+  const f = $('pick').files[0]; if (!f || !camTarget) return;
+  const data = await comprimir(f, 600, 0.65);
+  site[camTarget] = data;
+  aplicarFotosGuardadas();
+  guardarSite();
+  toast('Imagen guardada');
+};
 
 /* ====== TEMARIO DEL PRIMER PARCIAL (CONCEPTOS, FÓRMULAS Y EJERCICIOS INTERACTIVOS) ====== */
 const TEMAS_DATA = [
@@ -376,8 +427,8 @@ const TEMAS_DATA = [
     ],
     calc(d){
       const r = d.i / 100;
-      const v1 = d.d1 * (1 + r * (2/12)); // mes 2 -> mes 4 (avanza 2 meses)
-      const v2 = d.d2 / (1 + r * (2/12)); // mes 6 -> mes 4 (retrocede 2 meses)
+      const v1 = d.d1 * (1 + r * (2/12));
+      const v2 = d.d2 / (1 + r * (2/12));
       const X = v1 + v2;
       return `<b>Fecha Focal (FF = Mes 4):</b> Deuda 1 avanza 2 meses; Deuda 2 retrocede 2 meses.<br>
               <b>Paso 1:</b> Valor D1 en mes 4 = ${money(d.d1)} × (1 + ${r4(r)}×2/12) = <b>$${money(v1)}</b><br>
@@ -565,10 +616,7 @@ function formHTML(p, muro){
 $('form_muro').innerHTML = formHTML('p', true);
 $('form_arch').innerHTML = formHTML('x', false);
 
-/* ====== ALMACENAMIENTO (FIREBASE) ====== */
-let CFG = FIREBASE_CONFIG; try { const g = JSON.parse(localStorage.getItem('mf6c_fbcfg')); if (g && g.projectId && g.apiKey) CFG = g; } catch (e) {}
-let db = null;
-try { if (CFG && typeof firebase !== 'undefined') { firebase.initializeApp(CFG); db = firebase.firestore(); } } catch (e) { console.error(e); }
+/* ====== ALMACENAMIENTO DE PUBLICACIONES ====== */
 const LS = 'mf6c_posts';
 const loc = { get(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}}, set(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){toast('Sin espacio local')}} };
 let cbLocal = null;
@@ -588,12 +636,6 @@ $('aviso').innerHTML = db
   ? '<div class="aviso ok"><i class="fa-solid fa-cloud"></i> Publicaciones en línea activas: todo el grupo y la profesora ven lo mismo en tiempo real.</div>'
   : '<div class="aviso"><b>Nota:</b> no se pudo conectar con Firebase; las publicaciones se guardan solo en este navegador.</div>';
 
-/* ====== MANEJO DE ARCHIVOS ====== */
-function leer(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=e=>ok(e.target.result);r.readAsDataURL(file)})}
-async function comprimir(file,max=900,q=.72){
-  const src = await leer(file);
-  return new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.src=src});
-}
 function enlaceArchivo(a, id){
   const ext = (a.nombre.split('.').pop() || '').toUpperCase();
   const excel = ['XLSX','XLS','CSV'].includes(ext);
@@ -626,7 +668,7 @@ async function publicar(p){
   try {
     const imgs = []; let archivo = null;
     for (const f of files) {
-      if (f.type.startsWith('image/')) { if (imgs.length < 4) imgs.push(await comprimir(f)); }
+      if (f.type.startsWith('image/')) { if (imgs.length < 4) imgs.push(await comprimir(f, 900, 0.72)); }
       else if (!archivo) {
         if (f.size > MAX_KB*1024) throw new Error('“'+f.name+'” pesa '+Math.round(f.size/1024)+' KB y el máximo es '+MAX_KB+' KB. Súbelo a Drive y pega el enlace.');
         archivo = {nombre:f.name, data:await leer(f)};
@@ -782,22 +824,6 @@ $('c_go').onclick = runCalc;
 $('c_rs').onclick = () => loadCalc(cAct);
 loadCalc(CALCS[0]);
 
-/* ====== CAMBIO DE IMÁGENES LOCAL Y CONFIG FIREBASE ====== */
-let camTarget = null;
-document.addEventListener('click', e => {
-  const c = e.target.closest('[data-cam]');
-  if (c) { camTarget = 'f' + c.dataset.cam; $('pick').click(); }
-});
-$('banner_btn').onclick = () => { camTarget = 'banner'; $('pick').click(); };
-$('logo_btn').onclick = () => { camTarget = 'logo'; $('pick').click(); };
-$('pick').onchange = async () => {
-  const f = $('pick').files[0]; if (!f || !camTarget) return;
-  const data = await comprimir(f, 800, 0.8);
-  if (camTarget === 'banner') $('banner_img').src = data;
-  else if (camTarget === 'logo') $('logo_img').src = data;
-  else { site[camTarget] = data; renderTeam(); }
-  toast('Imagen actualizada en vista previa');
-};
 $('fb_btn').onclick = () => $('fb_panel').style.display = $('fb_panel').style.display === 'none' ? 'block' : 'none';
 $('fb_save').onclick = () => {
   try {
