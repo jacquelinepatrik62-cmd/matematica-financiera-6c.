@@ -87,7 +87,7 @@ label{font-weight:700;font-size:.88rem;color:var(--verde)}
 .calc{background:#fff;border:1px solid var(--linea);border-top:5px solid var(--verde2);border-radius:12px;padding:20px}
 .calc h3{color:var(--verde);margin-bottom:12px}
 
-/* SOLO CALCULADORA CON PESTAÑAS Y SELECTOR DE VARIABLES */
+/* CALCULADORA CON PESTAÑAS, SELECTOR DE VARIABLES Y DIAGRAMA INFERIOR */
 #calc{--c-bg:#ffffff;--c-tx:#1f1f1f;--c-pk:#fbe0dd;--c-bx:#f3f3f3;--c-bd:#222222;--c-ac:#a3322a;--c-up:#1d7a46;--c-dn:#b3261e;background:var(--c-bg);color:var(--c-tx);font-family:Arial,Helvetica,sans-serif;border-radius:12px;padding:22px;border:1px solid var(--linea)}
 #calc .c-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;position:static;background:none;border:0;justify-content:flex-start}
 #calc .c-nav button{font-family:Arial,Helvetica,sans-serif;font-size:15px;padding:6px 10px;border:1px solid var(--c-bd);background:var(--c-bx);color:var(--c-tx);border-radius:6px;cursor:pointer;font-weight:400}
@@ -116,7 +116,9 @@ label{font-weight:700;font-size:.88rem;color:var(--verde)}
 #calc table{border-collapse:collapse;width:100%;margin-top:10px}
 #calc td{padding:3px 4px}
 #calc td input,#calc td select{width:100%}
-#calc .c-sv{width:100%;max-width:100%;overflow-x:auto;display:block;margin-top:12px}
+#calc .c-dg-box{margin-top:16px;background:var(--c-bx);border:1px solid var(--c-bd);border-radius:6px;padding:10px 12px}
+#calc .c-dg-tit{font-weight:700;font-size:.95rem;margin-bottom:6px;color:var(--c-tx)}
+#calc .c-sv{width:100%;max-width:100%;overflow-x:auto;display:block;background:var(--c-bg);border-radius:4px;border:1px solid var(--c-bd)}
 #calc .c-sv .ax{stroke:var(--c-tx)}
 #calc .c-sv .u{stroke:var(--c-up);fill:var(--c-up)}
 #calc .c-sv .d{stroke:var(--c-dn);fill:var(--c-dn)}
@@ -275,7 +277,7 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
  <section class="tab" id="calc">
   <div class="c-nav" id="c_nav" role="tablist"></div>
   <div id="c_ps"></div>
-  <p class="c-foot">Cambie los datos y el resultado se actualiza solo. Revise siempre las unidades y la base de días.</p>
+  <p class="c-foot">Cambie los datos y el resultado y el diagrama se actualizan solos. Revise siempre las unidades y la base de días.</p>
  </section>
 </main>
 
@@ -1017,7 +1019,7 @@ document.addEventListener('click', async e => {
 $('lb').onclick = () => $('lb').style.display = 'none';
 store.sub(arr => { posts = arr; render(); });
 
-/* ====== CALCULADORA CON PESTAÑAS Y SELECTOR "QUIERO CALCULAR" ====== */
+/* ====== CALCULADORA CON PESTAÑAS, SELECTOR "QUIERO CALCULAR" Y DIAGRAMA INFERIOR ====== */
 (()=>{
 const P=s=>{s=String(s).replace('%','').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)};
 const F=(x,d=4)=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:d});
@@ -1031,6 +1033,33 @@ const R2=x=>'$ '+F(x), PC=x=>F(x*100)+' %';
 const a=(i,n)=>i===0?n:(1-Math.pow(1+i,-n))/i, s_=(i,n)=>i===0?n:(Math.pow(1+i,n)-1)/i;
 const tm=(y,v)=>F(y*per(v.tu,v.base))+' '+v.tu;
 
+function diag(pts){
+  const W=640,H=175,y0=88;
+  if(!pts||!pts.length)return'';
+  const ts=pts.map(p=>p.t),a=Math.min(...ts),b=Math.max(...ts);
+  const X=t=>48+(b===a?272:(t-a)/(b-a)*544);
+  const mx=Math.max(...pts.map(p=>Math.abs(p.m)),1);
+  let g=`<line class="ax" x1="20" y1="${y0}" x2="620" y2="${y0}"/>`;
+  [...new Set(ts)].sort((x,y)=>x-y).forEach(t=>{
+    const hasNeg=pts.some(p=>p.t===t&&p.m<0);
+    g+=`<line class="ax" x1="${X(t)}" y1="${y0-4}" x2="${X(t)}" y2="${y0+4}"/><text x="${X(t)}" y="${y0+(hasNeg?-12:18)}" text-anchor="middle">${t}</text>`;
+  });
+  pts.forEach(p=>{
+    const h=16+50*Math.abs(p.m)/mx,up=p.m>=0,y1=up?y0-h:y0+h;
+    g+=`<line class="${up?'u':'d'}" x1="${X(p.t)}" y1="${y0}" x2="${X(p.t)}" y2="${y1}" stroke-width="2"/><polygon class="${up?'u':'d'}" points="${X(p.t)-5},${y1+(up?8:-8)} ${X(p.t)+5},${y1+(up?8:-8)} ${X(p.t)},${y1}"/><text x="${X(p.t)}" y="${up?y1-5:y1+14}" text-anchor="middle">${p.l}</text>`;
+  });
+  return`<svg class="c-sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de flujo del ejercicio">${g}</svg>`;
+}
+
+function diagCapMonto(C,M,nLbl,subLbl){
+  const pts=[];
+  if(isFinite(C)&&C!==0)pts.push({t:0,m:-Math.abs(C),l:'C '+F(C,2)});
+  if(isFinite(M)&&M!==0)pts.push({t:nLbl,m:Math.abs(M),l:'M '+F(M,2)});
+  const base=diag(pts);
+  if(!base)return'';
+  return base.replace('</svg>',`<text x="320" y="166" text-anchor="middle" fill="#5d6e66">${subLbl}</text></svg>`);
+}
+
 const C=[
 {id:'simple',name:'Interés simple',
 def:'<p>Interés que se calcula siempre sobre el capital inicial. El tiempo se convierte a años.</p><p><code>I = C · i · t</code> &nbsp; <code>M = C(1 + i·t)</code></p><p>C: capital inicial · i: tasa anual · t: tiempo en años · I: intereses totales · M: capital final.</p>',
@@ -1038,42 +1067,44 @@ solve:[['I','Intereses totales'],['i','Tipo de interés'],['C','Capital inicial'
 uses:{I:['C','i','t'],M:['C','i','t'],i:['C','I','t'],C:['I','i','t'],t:['C','I','i']},
 fields:[{k:'C',l:'Capital inicial',d:'100.000,00'},{k:'I',l:'Intereses totales',d:'129.750,00'},{k:'i',l:'Tipo de interés (anual)',r:1,d:'8,65%'},{k:'t',l:'Tiempo',d:'15,00',T:1},{k:'base',l:'Base del año',S:BASE,w:1}],
 calc(s,v){const y=v.t/per(v.tu,v.base),{C,i,I}=v;
-if(s==='I'){need(v,['C','i','t']);const r=C*i*y;return{r:R2(r),st:['I = C · i · t',`I = ${F(C)} × ${F(i)} × ${F(y)} = ${F(r)}`,`M = C + I = ${F(C+r)}`]}}
-if(s==='M'){need(v,['C','i','t']);const r=C*(1+i*y);return{r:R2(r),st:['M = C(1 + i·t)',`M = ${F(C)} × (1 + ${F(i)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='i'){need(v,['C','I','t']);const r=I/(C*y);return{r:PC(r),st:['i = I / (C · t)',`i = ${F(I)} / (${F(C)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='C'){need(v,['I','i','t']);const r=I/(i*y);return{r:R2(r),st:['C = I / (i · t)',`C = ${F(I)} / (${F(i)} × ${F(y)}) = ${F(r)}`]}}
-need(v,['C','I','i']);const r=I/(C*i);return{r:tm(r,v),st:['t = I / (C · i)  (en años)',`t = ${F(I)} / (${F(C)} × ${F(i)}) = ${F(r)} años`]}}},
+if(s==='I'){need(v,['C','i','t']);const r=C*i*y,m=C+r;return{r:R2(r),st:['I = C · i · t',`I = ${F(C)} × ${F(i)} × ${F(y)} = ${F(r)}`,`M = C + I = ${F(m)}`],dg:diagCapMonto(C,m,F(v.t,2)+' '+v.tu,`I = ${F(r,2)} · i = ${F(i*100,2)}% anual`)}}
+if(s==='M'){need(v,['C','i','t']);const r=C*(1+i*y);return{r:R2(r),st:['M = C(1 + i·t)',`M = ${F(C)} × (1 + ${F(i)} × ${F(y)}) = ${F(r)}`],dg:diagCapMonto(C,r,F(v.t,2)+' '+v.tu,`I = ${F(r-C,2)} · i = ${F(i*100,2)}% anual`)}}
+if(s==='i'){need(v,['C','I','t']);const r=I/(C*y);return{r:PC(r),st:['i = I / (C · t)',`i = ${F(I)} / (${F(C)} × ${F(y)}) = ${F(r)}`],dg:diagCapMonto(C,C+I,F(v.t,2)+' '+v.tu,`I = ${F(I,2)} · i = ${F(r*100,2)}%`)}}
+if(s==='C'){need(v,['I','i','t']);const r=I/(i*y);return{r:R2(r),st:['C = I / (i · t)',`C = ${F(I)} / (${F(i)} × ${F(y)}) = ${F(r)}`],dg:diagCapMonto(r,r+I,F(v.t,2)+' '+v.tu,`I = ${F(I,2)} · i = ${F(i*100,2)}%`)}}
+need(v,['C','I','i']);const r=I/(C*i);const nDisp=F(r*per(v.tu,v.base),2)+' '+v.tu;return{r:tm(r,v),st:['t = I / (C · i)  (en años)',`t = ${F(I)} / (${F(C)} × ${F(i)}) = ${F(r)} años`],dg:diagCapMonto(C,C+I,nDisp,`I = ${F(I,2)} · i = ${F(i*100,2)}%`)}}},
 {id:'desc',name:'Descuento simple',
 def:'<p>Descuento comercial: se calcula sobre el valor nominal (monto a pagar al vencimiento).</p><p><code>D = M · d · t</code> &nbsp; <code>VT = M(1 − d·t)</code></p><p>M: valor nominal · d: tasa de descuento anual · t: tiempo en años · D: descuento · VT: valor actual o líquido.</p>',
 solve:[['D','Descuento'],['VT','Valor actual (líquido)'],['M','Valor nominal'],['d','Tasa de descuento'],['t','Tiempo']],
 uses:{D:['M','d','t'],VT:['M','d','t'],M:['VT','d','t'],d:['M','VT','t'],t:['M','VT','d']},
 fields:[{k:'M',l:'Valor nominal',d:'50.000,00'},{k:'VT',l:'Valor actual (líquido)',d:'48.875,00'},{k:'d',l:'Tasa de descuento (anual)',r:1,d:'9%'},{k:'t',l:'Tiempo',d:'90',T:1,u:'días'},{k:'base',l:'Base del año',S:BASE,w:1}],
 calc(s,v){const y=v.t/per(v.tu,v.base),{M,VT,d}=v;
-if(s==='D'){need(v,['M','d','t']);const r=M*d*y;return{r:R2(r),st:['D = M · d · t',`D = ${F(M)} × ${F(d)} × ${F(y)} = ${F(r)}`,`VT = M − D = ${F(M-r)}`]}}
-if(s==='VT'){need(v,['M','d','t']);const r=M*(1-d*y);return{r:R2(r),st:['VT = M(1 − d·t)',`VT = ${F(M)} × (1 − ${F(d)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='M'){need(v,['VT','d','t']);const r=VT/(1-d*y);return{r:R2(r),st:['M = VT / (1 − d·t)',`M = ${F(VT)} / (1 − ${F(d)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='d'){need(v,['M','VT','t']);const r=(M-VT)/(M*y);return{r:PC(r),st:['d = (M − VT) / (M · t)',`d = (${F(M)} − ${F(VT)}) / (${F(M)} × ${F(y)}) = ${F(r)}`]}}
-need(v,['M','VT','d']);const r=(M-VT)/(M*d);return{r:tm(r,v),st:['t = (M − VT) / (M · d)  (en años)',`t = ${F(r)} años`]}}},
+const dgD=(mVal,vtVal,dVal)=>{const pts=[];if(isFinite(vtVal)&&vtVal!==0)pts.push({t:0,m:Math.abs(vtVal),l:'VT '+F(vtVal,2)});if(isFinite(mVal)&&mVal!==0)pts.push({t:F(v.t,2)+' '+v.tu,m:-Math.abs(mVal),l:'M '+F(mVal,2)});const b=diag(pts);return b?b.replace('</svg>',`<text x="320" y="166" text-anchor="middle" fill="#5d6e66">Descuento D = ${F(dVal,2)}</text></svg>`):''};
+if(s==='D'){need(v,['M','d','t']);const r=M*d*y,vt=M-r;return{r:R2(r),st:['D = M · d · t',`D = ${F(M)} × ${F(d)} × ${F(y)} = ${F(r)}`,`VT = M − D = ${F(vt)}`],dg:dgD(M,vt,r)}}
+if(s==='VT'){need(v,['M','d','t']);const r=M*(1-d*y);return{r:R2(r),st:['VT = M(1 − d·t)',`VT = ${F(M)} × (1 − ${F(d)} × ${F(y)}) = ${F(r)}`],dg:dgD(M,r,M-r)}}
+if(s==='M'){need(v,['VT','d','t']);const r=VT/(1-d*y);return{r:R2(r),st:['M = VT / (1 − d·t)',`M = ${F(VT)} / (1 − ${F(d)} × ${F(y)}) = ${F(r)}`],dg:dgD(r,VT,r-VT)}}
+if(s==='d'){need(v,['M','VT','t']);const r=(M-VT)/(M*y);return{r:PC(r),st:['d = (M − VT) / (M · t)',`d = (${F(M)} − ${F(VT)}) / (${F(M)} × ${F(y)}) = ${F(r)}`],dg:dgD(M,VT,M-VT)}}
+need(v,['M','VT','d']);const r=(M-VT)/(M*d);return{r:tm(r,v),st:['t = (M − VT) / (M · d)  (en años)',`t = ${F(r)} años`],dg:dgD(M,VT,M-VT)}}},
 {id:'comp',name:'Interés compuesto',
 def:'<p>Los intereses se suman al capital en cada periodo y generan nuevos intereses.</p><p><code>M = C(1 + i)ⁿ</code> &nbsp; <code>I = M − C</code></p><p>C: capital inicial · i: tasa anual · n: tiempo en años · M: capital final · I: intereses totales.</p>',
 solve:[['I','Intereses totales'],['i','Tipo de interés'],['C','Capital inicial'],['M','Capital final'],['n','Tiempo en años']],
 uses:{I:['C','i','n'],M:['C','i','n'],C:['M','i','n'],i:['C','M','n'],n:['C','M','i']},
 fields:[{k:'C',l:'Capital inicial',d:'100.000,00'},{k:'M',l:'Capital final',d:'347.093,08'},{k:'i',l:'Tipo de interés (anual)',r:1,d:'8,65%'},{k:'n',l:'Tiempo (años)',d:'15,00'}],
 calc(s,v){const{C,M,i,n}=v;
-if(s==='I'){need(v,['C','i','n']);const m=C*Math.pow(1+i,n);return{r:R2(m-C),st:['M = C(1 + i)ⁿ',`M = ${F(C)} × (1 + ${F(i)})^${F(n)} = ${F(m)}`,`I = M − C = ${F(m-C)}`]}}
-if(s==='M'){need(v,['C','i','n']);const m=C*Math.pow(1+i,n);return{r:R2(m),st:['M = C(1 + i)ⁿ',`M = ${F(C)} × (1 + ${F(i)})^${F(n)} = ${F(m)}`]}}
-if(s==='C'){need(v,['M','i','n']);const r=M/Math.pow(1+i,n);return{r:R2(r),st:['C = M / (1 + i)ⁿ',`C = ${F(M)} / (1 + ${F(i)})^${F(n)} = ${F(r)}`]}}
-if(s==='i'){need(v,['C','M','n']);const r=Math.pow(M/C,1/n)-1;return{r:PC(r),st:['i = (M / C)^(1/n) − 1',`i = (${F(M)} / ${F(C)})^(1/${F(n)}) − 1 = ${F(r)}`]}}
-need(v,['C','M','i']);const r=Math.log(M/C)/Math.log(1+i);return{r:F(r)+' años',st:['n = ln(M / C) / ln(1 + i)',`n = ln(${F(M)} / ${F(C)}) / ln(1 + ${F(i)}) = ${F(r)}`]}}},
+if(s==='I'){need(v,['C','i','n']);const m=C*Math.pow(1+i,n);return{r:R2(m-C),st:['M = C(1 + i)ⁿ',`M = ${F(C)} × (1 + ${F(i)})^${F(n)} = ${F(m)}`,`I = M − C = ${F(m-C)}`],dg:diagCapMonto(C,m,F(n,2)+' años',`I = ${F(m-C,2)} · i = ${F(i*100,2)}%`)}}
+if(s==='M'){need(v,['C','i','n']);const m=C*Math.pow(1+i,n);return{r:R2(m),st:['M = C(1 + i)ⁿ',`M = ${F(C)} × (1 + ${F(i)})^${F(n)} = ${F(m)}`],dg:diagCapMonto(C,m,F(n,2)+' años',`I = ${F(m-C,2)} · i = ${F(i*100,2)}%`)}}
+if(s==='C'){need(v,['M','i','n']);const r=M/Math.pow(1+i,n);return{r:R2(r),st:['C = M / (1 + i)ⁿ',`C = ${F(M)} / (1 + ${F(i)})^${F(n)} = ${F(r)}`],dg:diagCapMonto(r,M,F(n,2)+' años',`I = ${F(M-r,2)} · i = ${F(i*100,2)}%`)}}
+if(s==='i'){need(v,['C','M','n']);const r=Math.pow(M/C,1/n)-1;return{r:PC(r),st:['i = (M / C)^(1/n) − 1',`i = (${F(M)} / ${F(C)})^(1/${F(n)}) − 1 = ${F(r)}`],dg:diagCapMonto(C,M,F(n,2)+' años',`i = ${F(r*100,2)}%`)}}
+need(v,['C','M','i']);const r=Math.log(M/C)/Math.log(1+i);return{r:F(r)+' años',st:['n = ln(M / C) / ln(1 + i)',`n = ln(${F(M)} / ${F(C)}) / ln(1 + ${F(i)}) = ${F(r)}`],dg:diagCapMonto(C,M,F(r,2)+' años',`i = ${F(i*100,2)}%`)}}},
 {id:'tasas',name:'Tasas equivalentes, efectiva y nominal',
 def:'<p>Dos tasas son equivalentes si producen el mismo monto en el mismo tiempo.</p><p><code>ie = (1 + j/m)ᵐ − 1</code> &nbsp; <code>j = m[(1 + ie)^(1/m) − 1]</code> &nbsp; <code>i₂ = (1 + i₁)^(m₁/m₂) − 1</code></p><p>j: tasa nominal anual · m: capitalizaciones por año · ie: tasa efectiva anual · m₁, m₂: periodos por año de cada tasa.</p>',
 solve:[['ie','Tasa efectiva anual (desde nominal)'],['j','Tasa nominal (desde efectiva anual)'],['eq','Tasa equivalente de otro periodo']],
 uses:{ie:['j','m'],j:['ie','m'],eq:['i1','f1','f2']},
 fields:[{k:'j',l:'Tasa nominal anual',r:1,d:'12%'},{k:'ie',l:'Tasa efectiva anual',r:1,d:'12,6825%'},{k:'m',l:'Se capitaliza',S:FR,d:12},{k:'i1',l:'Tasa dada (del periodo)',r:1,d:'3%'},{k:'f1',l:'Periodo de la tasa dada',S:FR,d:4},{k:'f2',l:'Periodo de la tasa buscada',S:FR,d:12}],
 calc(s,v){const{j,ie,m,i1,f1,f2}=v;
-if(s==='ie'){need(v,['j']);const r=Math.pow(1+j/m,m)-1;return{r:PC(r),st:['ie = (1 + j/m)ᵐ − 1',`ie = (1 + ${F(j)}/${m})^${m} − 1 = ${F(r)}`]}}
-if(s==='j'){need(v,['ie']);const r=m*(Math.pow(1+ie,1/m)-1);return{r:PC(r),st:['j = m[(1 + ie)^(1/m) − 1]',`j = ${m} × [(1 + ${F(ie)})^(1/${m}) − 1] = ${F(r)}`]}}
-need(v,['i1']);const r=Math.pow(1+i1,f1/f2)-1;return{r:PC(r),st:['i₂ = (1 + i₁)^(m₁/m₂) − 1',`i₂ = (1 + ${F(i1)})^(${f1}/${f2}) − 1 = ${F(r)}`]}}},
+const dgT=(tIni,tFin,vIni,vFin,sub)=>diag([{t:tIni,m:-Math.abs(vIni),l:F(vIni,2)+'%'},{t:tFin,m:Math.abs(vFin),l:F(vFin,2)+'%'}]).replace('</svg>',`<text x="320" y="166" text-anchor="middle" fill="#5d6e66">${sub}</text></svg>`);
+if(s==='ie'){need(v,['j']);const r=Math.pow(1+j/m,m)-1;return{r:PC(r),st:['ie = (1 + j/m)ᵐ − 1',`ie = (1 + ${F(j)}/${m})^${m} − 1 = ${F(r)}`],dg:dgT('t=0','1 año',100,100+r*100,`Nominal j = ${F(j*100,2)}% (m=${m}) → TEA = ${F(r*100,2)}%`)}}
+if(s==='j'){need(v,['ie']);const r=m*(Math.pow(1+ie,1/m)-1);return{r:PC(r),st:['j = m[(1 + ie)^(1/m) − 1]',`j = ${m} × [(1 + ${F(ie)})^(1/${m}) − 1] = ${F(r)}`],dg:dgT('t=0','1 año',100,100+ie*100,`TEA = ${F(ie*100,2)}% → Nominal j = ${F(r*100,2)}% (m=${m})`)}}
+need(v,['i1']);const r=Math.pow(1+i1,f1/f2)-1;return{r:PC(r),st:['i₂ = (1 + i₁)^(m₁/m₂) − 1',`i₂ = (1 + ${F(i1)})^(${f1}/${f2}) − 1 = ${F(r)}`],dg:dgT('Período 1','Período 2',100,100+r*100,`i₁ = ${F(i1*100,2)}% (f₁=${f1}) → i₂ = ${F(r*100,2)}% (f₂=${f2})`)}}},
 {id:'anu',name:'Anualidades',
 def:'<p>Serie de pagos iguales (R) en periodos iguales. Tipos: <b>vencida</b> (pago al final), <b>anticipada</b> (al inicio), <b>diferida</b> (empieza tras k periodos) y <b>perpetua</b> (sin fin).</p><p><code>VP = R·[1 − (1+i)⁻ⁿ]/i</code> &nbsp; <code>VF = R·[(1+i)ⁿ − 1]/i</code></p><p>Anticipada: multiplique por (1+i). Diferida: VP × (1+i)⁻ᵏ. Perpetua: <code>VP = R/i</code>.</p>',
 solve:[['VP','Valor presente'],['VF','Valor futuro'],['RP','Renta (conocido el valor presente)'],['RF','Renta (conocido el valor futuro)'],['n','Número de periodos (con VP)'],['i','Tasa por periodo (con VP)']],
@@ -1081,13 +1112,25 @@ uses:{VP:['R','i','n','k'],VF:['R','i','n'],RP:['VP','i','n','k'],RF:['VF','i','
 fields:[{k:'tipo',l:'Tipo de anualidad',S:[['Vencida','v'],['Anticipada','a'],['Diferida','d'],['Perpetua','p']],w:1},{k:'R',l:'Renta (pago periódico)',d:'100,00'},{k:'i',l:'Tasa por periodo',r:1,d:'1%'},{k:'n',l:'Número de periodos',d:'12'},{k:'k',l:'Periodos de diferimiento',d:'3',show:v=>v.tipo==='d'},{k:'VP',l:'Valor presente',d:'1.125,51'},{k:'VF',l:'Valor futuro',d:'1.268,25'}],
 calc(s,v){const t=v.tipo,pv=(R,i,n,k)=>R*(t==='p'?1/i:a(i,n)*(t==='a'?1+i:1)*(t==='d'?Math.pow(1+i,-k):1)),fv=(R,i,n)=>R*s_(i,n)*(t==='a'?1+i:1);
 const k=t==='d'?v.k:0;
-if(s==='VP'){need(v,['R','i','n']);const r=pv(v.R,v.i,v.n,k);return{r:R2(r),st:['VP = R · factor de valor presente',`VP = ${F(v.R)} × ${F(r/v.R,6)} = ${F(r)}`]}}
-if(s==='VF'){if(t==='p')throw Error('Una perpetua no tiene valor futuro.');need(v,['R','i','n']);const r=fv(v.R,v.i,v.n);return{r:R2(r),st:['VF = R · factor de valor futuro',`VF = ${F(v.R)} × ${F(r/v.R,6)} = ${F(r)}`]}}
-if(s==='RP'){need(v,['VP','i','n']);const f=pv(1,v.i,v.n,k),r=v.VP/f;return{r:R2(r),st:['R = VP / factor de valor presente',`R = ${F(v.VP)} / ${F(f,6)} = ${F(r)}`]}}
-if(s==='RF'){if(t==='p')throw Error('Una perpetua no tiene valor futuro.');need(v,['VF','i','n']);const f=fv(1,v.i,v.n),r=v.VF/f;return{r:R2(r),st:['R = VF / factor de valor futuro',`R = ${F(v.VF)} / ${F(f,6)} = ${F(r)}`]}}
+const dgA=(rVal,nVal,vpVal,vfVal)=>{
+  const nShow=t==='p'?5:Math.min(6,Math.max(1,Math.round(isFinite(nVal)&&nVal>0?nVal:4)));
+  const pts=[];
+  if(isFinite(vpVal)&&vpVal>0)pts.push({t:0,m:vpVal,l:'VP '+F(vpVal,2)});
+  for(let j=1;j<=nShow;j++){
+    const perIdx=t==='a'?j-1:(t==='d'?k+j:j);
+    pts.push({t:perIdx,m:-Math.abs(rVal||1),l:'R '+F(rVal||0,2)});
+  }
+  if(t!=='p'&&isFinite(vfVal)&&vfVal>0&&isFinite(nVal)&&nVal>0)pts.push({t:Math.round(nVal),m:vfVal,l:'VF '+F(vfVal,2)});
+  const b=diag(pts);
+  return b?b.replace('</svg>',`<text x="320" y="166" text-anchor="middle" fill="#5d6e66">Tipo: ${t==='a'?'Anticipada':t==='d'?'Diferida (k='+k+')':t==='p'?'Perpetua':'Vencida'}</text></svg>`):'';
+};
+if(s==='VP'){need(v,['R','i','n']);const r=pv(v.R,v.i,v.n,k);return{r:R2(r),st:['VP = R · factor de valor presente',`VP = ${F(v.R)} × ${F(r/v.R,6)} = ${F(r)}`],dg:dgA(v.R,v.n,r,t==='p'?0:fv(v.R,v.i,v.n))}}
+if(s==='VF'){if(t==='p')throw Error('Una perpetua no tiene valor futuro.');need(v,['R','i','n']);const r=fv(v.R,v.i,v.n);return{r:R2(r),st:['VF = R · factor de valor futuro',`VF = ${F(v.R)} × ${F(r/v.R,6)} = ${F(r)}`],dg:dgA(v.R,v.n,pv(v.R,v.i,v.n,k),r)}}
+if(s==='RP'){need(v,['VP','i','n']);const f=pv(1,v.i,v.n,k),r=v.VP/f;return{r:R2(r),st:['R = VP / factor de valor presente',`R = ${F(v.VP)} / ${F(f,6)} = ${F(r)}`],dg:dgA(r,v.n,v.VP,t==='p'?0:fv(r,v.i,v.n))}}
+if(s==='RF'){if(t==='p')throw Error('Una perpetua no tiene valor futuro.');need(v,['VF','i','n']);const f=fv(1,v.i,v.n),r=v.VF/f;return{r:R2(r),st:['R = VF / factor de valor futuro',`R = ${F(v.VF)} / ${F(f,6)} = ${F(r)}`],dg:dgA(r,v.n,pv(r,v.i,v.n,k),v.VF)}}
 need(v,['VP','R']);
-if(s==='n'){need(v,['i']);const r=bis(x=>pv(v.R,v.i,x,k)-v.VP,0.001,1e4);return{r:F(r)+' periodos',st:['Se resuelve VP = R·a(n,i) para n',`n = ${F(r)}`]}}
-need(v,['n']);const r=bis(x=>pv(v.R,x,v.n,k)-v.VP,1e-9,10);return{r:PC(r),st:['Se resuelve VP = R·a(n,i) para i (método numérico)',`i = ${F(r)}`]}}},
+if(s==='n'){need(v,['i']);const r=bis(x=>pv(v.R,v.i,x,k)-v.VP,0.001,1e4);return{r:F(r)+' periodos',st:['Se resuelve VP = R·a(n,i) para n',`n = ${F(r)}`],dg:dgA(v.R,r,v.VP,fv(v.R,v.i,r))}}
+need(v,['n']);const r=bis(x=>pv(v.R,x,v.n,k)-v.VP,1e-9,10);return{r:PC(r),st:['Se resuelve VP = R·a(n,i) para i (método numérico)',`i = ${F(r)}`],dg:dgA(v.R,v.n,v.VP,fv(v.R,r,v.n))}}},
 {id:'grad',name:'Gradientes',
 def:'<p>Serie de pagos que cambian en cada periodo. <b>Aritmético</b>: aumenta o disminuye una cantidad fija G. <b>Geométrico</b>: crece o decrece a una tasa k.</p><p><code>VP = A·a(n,i) ± G·[a(n,i) − n(1+i)⁻ⁿ]/i</code></p><p>Geométrico: <code>VP = A·[1 − ((1+k)/(1+i))ⁿ]/(i − k)</code>; si k = i: <code>VP = n·A/(1+i)</code>.</p><p>A: primer pago · G: gradiente · k: tasa de crecimiento.</p>',
 solve:[['VP','Valor presente'],['VF','Valor futuro'],['A','Primer pago (conocido VP)']],
@@ -1095,10 +1138,21 @@ uses:{VP:['A','G','k','i','n'],VF:['A','G','k','i','n'],A:['VP','G','k','i','n']
 fields:[{k:'tipo',l:'Tipo de gradiente',S:[['Aritmético creciente','c'],['Aritmético decreciente','d'],['Geométrico','g']],w:1},{k:'A',l:'Primer pago (A)',d:'1.000,00'},{k:'G',l:'Gradiente (G)',d:'100,00',show:v=>v.tipo!=='g'},{k:'k',l:'Tasa de crecimiento (k)',r:1,d:'5%',show:v=>v.tipo==='g'},{k:'i',l:'Tasa por periodo',r:1,d:'8%'},{k:'n',l:'Número de periodos',d:'10'},{k:'VP',l:'Valor presente',d:'6.710,08'}],
 calc(s,v){const t=v.tipo,{i,n}=v,g=t==='g',sg=t==='d'?-1:1;need(v,['i','n']);if(g)need(v,['k']);else need(v,['G']);
 const f1=g?(Math.abs(i-v.k)<1e-12?n/(1+i):(1-Math.pow((1+v.k)/(1+i),n))/(i-v.k)):a(i,n),f2=g?0:(a(i,n)-n*Math.pow(1+i,-n))/i;
-if(s==='A'){need(v,['VP']);const r=(v.VP-sg*(g?0:v.G)*f2)/f1;return{r:R2(r),st:['A = (VP − G·factor) / a',`A = ${F(r)}`]}}
+const dgG=(aVal,vpVal)=>{
+  const nShow=Math.min(6,Math.max(1,Math.round(isFinite(n)&&n>0?n:4)));
+  const pts=[];
+  if(isFinite(vpVal)&&vpVal>0)pts.push({t:0,m:vpVal,l:'VP '+F(vpVal,2)});
+  for(let j=1;j<=nShow;j++){
+    const valJ=g?aVal*Math.pow(1+v.k,j-1):aVal+sg*(j-1)*v.G;
+    pts.push({t:j,m:-Math.abs(valJ||1),l:F(valJ,2)});
+  }
+  const b=diag(pts);
+  return b?b.replace('</svg>',`<text x="320" y="166" text-anchor="middle" fill="#5d6e66">${g?'Gradiente geométrico k = '+(v.k*100).toFixed(2)+'%':'Gradiente aritmético '+(sg<0?'−':'+')+'G = '+F(v.G,2)}</text></svg>`):'';
+};
+if(s==='A'){need(v,['VP']);const r=(v.VP-sg*(g?0:v.G)*f2)/f1;return{r:R2(r),st:['A = (VP − G·factor) / a',`A = ${F(r)}`],dg:dgG(r,v.VP)}}
 need(v,['A']);const vp=v.A*f1+sg*(g?0:v.G)*f2;
-if(s==='VP')return{r:R2(vp),st:[g?'VP = A·[1 − ((1+k)/(1+i))ⁿ]/(i − k)':'VP = A·a(n,i) ± G·[a(n,i) − n(1+i)⁻ⁿ]/i',`VP = ${F(vp)}`]};
-const vf=vp*Math.pow(1+i,n);return{r:R2(vf),st:['VF = VP · (1 + i)ⁿ',`VP = ${F(vp)}`,`VF = ${F(vp)} × (1 + ${F(i)})^${n} = ${F(vf)}`]}}}
+if(s==='VP')return{r:R2(vp),st:[g?'VP = A·[1 − ((1+k)/(1+i))ⁿ]/(i − k)':'VP = A·a(n,i) ± G·[a(n,i) − n(1+i)⁻ⁿ]/i',`VP = ${F(vp)}`],dg:dgG(v.A,vp)};
+const vf=vp*Math.pow(1+i,n);return{r:R2(vf),st:['VF = VP · (1 + i)ⁿ',`VP = ${F(vp)}`,`VF = ${F(vp)} × (1 + ${F(i)})^${n} = ${F(vf)}`],dg:dgG(v.A,vp)}}}
 ];
 
 const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
@@ -1111,21 +1165,15 @@ function build(c){
 const p=el(`<div hidden><h3 class="c-title">${c.name}</h3><div class="c-row"><button type="button" class="c-lnk" data-d>Ver definición y fórmulas</button><button type="button" class="c-lnk" data-r>Limpiar formulario</button></div><div class="c-def" hidden>${c.def}</div>
 <div class="c-card"><div class="c-box"><label>Quiero calcular <select data-s>${c.solve.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
 <div data-f>${c.fields.map(f=>`<label class="c-f" data-k="${f.k}"><span>${f.l}</span>${f.S?`<select>${opts(f.S,f.d)}</select>`:`<input inputmode="decimal" value="${f.d||''}" aria-label="${f.l}">`}${f.T?`<select data-u>${opts(UN,f.u||'años')}</select>`:''}</label>`).join('')}</div>
-<div class="c-res"><b>Resultado</b><span data-o>—</span></div></div><details open><summary>Procedimiento</summary><ol data-st></ol></details></div>`);
-const S=p.querySelector('[data-s]'),O=p.querySelector('[data-o]'),ST=p.querySelector('[data-st]'),L=[...p.querySelectorAll('[data-k]')],fm=Object.fromEntries(c.fields.map(f=>[f.k,f]));
+<div class="c-res"><b>Resultado</b><span data-o>—</span></div></div><details open><summary>Procedimiento</summary><ol data-st></ol></details><div class="c-dg-box"><div class="c-dg-tit">Diagrama del ejercicio</div><div data-dg></div></div></div>`);
+const S=p.querySelector('[data-s]'),O=p.querySelector('[data-o]'),ST=p.querySelector('[data-st]'),DG=p.querySelector('[data-dg]'),L=[...p.querySelectorAll('[data-k]')],fm=Object.fromEntries(c.fields.map(f=>[f.k,f]));
 const vals=()=>{const v={};L.forEach(l=>{const f=fm[l.dataset.k],i=l.querySelector('input'),s=l.querySelector('select');if(f.S)v[f.k]=isNaN(+s.value)?s.value:+s.value;else{v[f.k]=P(i.value);if(f.r)v[f.k]/=100;if(f.T)v.tu=l.querySelector('[data-u]').value}});return v};
 const upd=()=>{const s=S.value,v=vals();L.forEach(l=>{const f=fm[l.dataset.k];l.hidden=!(f.w||c.uses[s].includes(f.k))||(f.show&&!f.show(v))});
-try{const r=c.calc(s,v);O.className='';O.textContent=r.r;ST.innerHTML=r.st.map(x=>`<li>${x}</li>`).join('')}catch(e){O.className='c-err';O.textContent=e.message;ST.innerHTML=''}};
+try{const r=c.calc(s,v);O.className='';O.textContent=r.r;ST.innerHTML=r.st.map(x=>`<li>${x}</li>`).join('');DG.innerHTML=r.dg||''}catch(e){O.className='c-err';O.textContent=e.message;ST.innerHTML='';DG.innerHTML=''}};
 p.addEventListener('input',upd);p.addEventListener('change',upd);
 p.querySelector('[data-d]').onclick=()=>{const d=p.querySelector('.c-def');d.hidden=!d.hidden};
-p.querySelector('[data-r]').onclick=()=>{L.forEach(l=>{const i=l.querySelector('input');if(i)i.value='';const s=l.querySelector('select:not([data-u])');if(s)s.selectedIndex=0});O.textContent='—';ST.innerHTML=''};
+p.querySelector('[data-r]').onclick=()=>{L.forEach(l=>{const i=l.querySelector('input');if(i)i.value='';const s=l.querySelector('select:not([data-u])');if(s)s.selectedIndex=0});O.textContent='—';ST.innerHTML='';DG.innerHTML=''};
 upd();return p}
-
-function diag(pts){const W=640,H=170,y0=85;if(!pts.length)return'';const ts=pts.map(p=>p.t),a=Math.min(...ts),b=Math.max(...ts),X=t=>40+(b===a?280:(t-a)/(b-a)*560),mx=Math.max(...pts.map(p=>Math.abs(p.m)),1);
-let g=`<line class="ax" x1="20" y1="${y0}" x2="620" y2="${y0}"/>`;
-[...new Set(ts)].forEach(t=>g+=`<line class="ax" x1="${X(t)}" y1="${y0-4}" x2="${X(t)}" y2="${y0+4}"/><text x="${X(t)}" y="${y0+(pts.some(p=>p.t===t&&p.m<0)?-4:18)}" text-anchor="middle" dy="${pts.some(p=>p.t===t&&p.m<0)?-62:30}">${t}</text>`);
-pts.forEach(p=>{const h=15+55*Math.abs(p.m)/mx,up=p.m>=0,y1=up?y0-h:y0+h;g+=`<line class="${up?'u':'d'}" x1="${X(p.t)}" y1="${y0}" x2="${X(p.t)}" y2="${y1}" stroke-width="2"/><polygon class="${up?'u':'d'}" points="${X(p.t)-5},${y1+(up?8:-8)} ${X(p.t)+5},${y1+(up?8:-8)} ${X(p.t)},${y1}"/><text x="${X(p.t)}" y="${up?y1-5:y1+14}" text-anchor="middle">${p.l}</text>`});
-return`<svg class="c-sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de tiempo">${g}</svg>`}
 
 function buildVal(){
 const p=el(`<div hidden><h3 class="c-title">Ecuaciones de valor y equivalentes</h3><div class="c-row"><button type="button" class="c-lnk" data-d>Ver definición y fórmulas</button><button type="button" class="c-lnk" data-r>Limpiar formulario</button></div>
@@ -1133,7 +1181,7 @@ const p=el(`<div hidden><h3 class="c-title">Ecuaciones de valor y equivalentes</
 <div class="c-card"><div class="c-box"><label>Régimen <select data-g><option value="s">Interés simple</option><option value="c">Interés compuesto</option></select></label></div>
 <label class="c-f"><span>Tasa por periodo</span><input data-i inputmode="decimal" value="10%"></label><label class="c-f"><span>Fecha focal (periodo)</span><input data-f inputmode="decimal" value="0"></label>
 <table><thead><tr><td>Tipo</td><td>Monto</td><td>Tiempo</td><td></td></tr></thead><tbody></tbody></table><button type="button" class="c-lnk" data-a>+ Agregar fila</button>
-<div class="c-res"><b>Resultado (x)</b><span data-o>—</span></div></div><div data-dg></div><details open><summary>Procedimiento</summary><ol data-st></ol></details></div>`);
+<div class="c-res"><b>Resultado (x)</b><span data-o>—</span></div></div><details open><summary>Procedimiento</summary><ol data-st></ol></details><div class="c-dg-box"><div class="c-dg-tit">Diagrama del ejercicio</div><div data-dg></div></div></div>`);
 const tb=p.querySelector('tbody'),O=p.querySelector('[data-o]'),ST=p.querySelector('[data-st]'),DG=p.querySelector('[data-dg]');
 const row=(t,m,x)=>{const r=document.createElement('tr');r.innerHTML=`<td><select><option value="d"${t==='d'?' selected':''}>Deuda</option><option value="p"${t==='p'?' selected':''}>Pago</option></select></td><td><input value="${m}"></td><td><input value="${x}"></td><td><button type="button" class="c-lnk" aria-label="Quitar fila">✕</button></td>`;r.querySelector('button').onclick=()=>{r.remove();upd()};tb.append(r)};
 [['d','5.000,00',2],['d','3.000,00',5],['p','2.000,00',0],['p','x',4]].forEach(a=>row(...a));
@@ -1143,7 +1191,7 @@ const V=(m,t)=>s?(t<=f?m*(1+i*(f-t)):m/(1+i*(t-f))):m*Math.pow(1+i,f-t);let D=0,
 const sg=ty==='d'?-1:1;pts.push({t,m:sg*(x?1:Math.abs(m)),l:x?'x':F(m,2)});
 if(x){c+=V(1,t);st.push(`Pago x en t=${t}: factor ${F(V(1,t),6)}`)}else{const v=V(m,t);if(ty==='d')D+=v;else K+=v;st.push(`${ty==='d'?'Deuda':'Pago'} ${F(m)} en t=${t} → ${F(v)} en la fecha focal`)}});
 if(!c)throw Error('Escriba x en el monto desconocido.');const x=(D-K)/c;
-O.className='';O.textContent='x = '+F(x);st.push(`Deudas = ${F(D)} · Pagos conocidos = ${F(K)}`,`x = (${F(D)} − ${F(K)}) / ${F(c,6)} = ${F(x)}`);ST.innerHTML=st.map(z=>`<li>${z}</li>`).join('');DG.innerHTML=diag(pts)}
+O.className='';O.textContent='x = '+F(x);st.push(`Deudas = ${F(D)} · Pagos conocidos = ${F(K)}`,`x = (${F(D)} − ${F(K)}) / ${F(c,6)} = ${F(x)}`);ST.innerHTML=st.map(z=>`<li>${z}</li>`).join('');DG.innerHTML=diag(pts).replace('</svg>',`<text x="320" y="166" text-anchor="middle" fill="#5d6e66">Fecha focal t = ${f} · x = ${F(x,2)}</text></svg>`)}
 catch(e){O.className='c-err';O.textContent=e.message;ST.innerHTML='';DG.innerHTML=''}};
 p.addEventListener('input',upd);p.addEventListener('change',upd);
 p.querySelector('[data-a]').onclick=()=>{row('p','',0);upd()};
@@ -1154,11 +1202,11 @@ upd();return p}
 function buildDiag(){
 const p=el(`<div hidden><h3 class="c-title">Diagrama de tiempo</h3><div class="c-row"><button type="button" class="c-lnk" data-d>Ver definición</button><button type="button" class="c-lnk" data-r>Limpiar formulario</button></div>
 <div class="c-def" hidden><p>Línea recta que ubica los flujos de dinero en el tiempo. Flecha hacia arriba: ingreso o pago recibido (monto positivo). Flecha hacia abajo: egreso o deuda (monto negativo).</p></div>
-<div class="c-card"><label class="c-f" style="align-items:flex-start"><span>Un flujo por línea: tiempo, monto</span><textarea rows="6" style="flex:1">0, -1000\n1, 300\n2, 400\n3, 500</textarea></label></div><div data-dg></div></div>`);
+<div class="c-card"><label class="c-f" style="align-items:flex-start"><span>Un flujo por línea: tiempo, monto</span><textarea rows="6" style="flex:1">0, -1000\n1, 300\n2, 400\n3, 500</textarea></label></div><div class="c-dg-box"><div class="c-dg-tit">Diagrama del ejercicio</div><div data-dg></div></div></div>`);
 const T=p.querySelector('textarea'),DG=p.querySelector('[data-dg]');
 const upd=()=>{const pts=T.value.split('\n').map(l=>l.split(';').join(',').split(',')).map(a=>({t:P(a[0]),m:P(a[1])})).filter(q=>isFinite(q.t)&&isFinite(q.m)).map(q=>({...q,l:F(q.m,2)}));DG.innerHTML=pts.length?diag(pts):'<p class="c-err">Escriba al menos un flujo, por ejemplo: 0, -1000</p>'};
 p.addEventListener('input',upd);
-p.querySelector('[data-d]').onclick=()=>{const d=p.querySelector('.c-def');d.hidden=!d.hidden};
+p.querySelector('[data-d]').onclick=()=>{const d=p.querySelector('.def');d.hidden=!d.hidden};
 p.querySelector('[data-r]').onclick=()=>{T.value='';upd()};
 upd();return p}
 
