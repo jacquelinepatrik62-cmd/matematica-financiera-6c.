@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -167,7 +168,7 @@ footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;
 
 <section class="stats" aria-label="Resumen">
  <div class="st"><i class="fa-solid fa-users"></i><b>5</b><span>Integrantes</span></div>
- <div class="st"><i class="fa-solid fa-book-open"></i><b>8</b><span>Temas del I Parcial</span></div>
+ <div class="st"><i class="fa-solid fa-book-open"></i><b>12</b><span>Temas del I Parcial</span></div>
  <div class="st"><i class="fa-solid fa-cloud-arrow-up"></i><b id="n_posts">0</b><span>Publicaciones en la nube</span></div>
  <div class="st"><i class="fa-solid fa-file-excel"></i><b id="n_arch">0</b><span>Archivos compartidos</span></div>
 </section>
@@ -457,7 +458,7 @@ const TEMAS_DATA = [
     titulo: '1. Interés Simple',
     bloque: 'Unidad 1',
     concepto: 'Es el rendimiento o costo del dinero calculado únicamente sobre el capital inicial (C) durante todo el plazo de la operación, sin que los intereses generados se acumulen al capital para producir nuevos intereses.',
-    formulas: ['I = C · i · t', 'M = C + I = C · (1 + i · t)'],
+    formulas: ['I = C · i · t', 'M = C + I = C · (1 + i · t)', 'C = M / (1 + i · t)'],
     enunciado: 'Un agricultor solicita un préstamo de capital inicial C ($) a una tasa de interés simple anual i (%) durante t (meses). Calcula el interés generado y el monto total a pagar.',
     inputs: [
       {k:'c', l:'Capital C ($)', v:2500},
@@ -475,9 +476,9 @@ const TEMAS_DATA = [
   },
   {
     id: 't2',
-    titulo: '2. Descuento Simple (Comercial / Bancario)',
+    titulo: '2. Descuento Simple',
     bloque: 'Unidad 1',
-    concepto: 'Operación financiera en la que se anticipa el cobro de un documento (pagaré o letra de cambio) antes de su vencimiento, restando al valor nominal o monto (M) un interés calculado sobre dicho valor futuro.',
+    concepto: 'Operación financiera en la que se anticipa el cobro de un documento (pagaré o letra de cambio) antes de su vencimiento, restando al valor nominal o monto (M) un descuento calculado sobre dicho valor.',
     formulas: ['D = M · d · t', 'VT = M − D = M · (1 − d · t)'],
     enunciado: 'Una empresa descuenta un pagaré con valor nominal M ($) faltando t (días) para su vencimiento (año comercial 360 días), a una tasa de descuento comercial d (% anual). Halla el descuento y el valor líquido recibido.',
     inputs: [
@@ -491,16 +492,56 @@ const TEMAS_DATA = [
       const VT = d.m - D;
       return `<b>Datos:</b> M = $${money(d.m)}, d = ${d.d}% anual, t = ${d.t}/360 = ${r4(tAnios)} años.<br>
               <b>Paso 1:</b> D = ${money(d.m)} × ${r4(d.d/100)} × ${r4(tAnios)} = <b>$${money(D)}</b><br>
-              <b>Paso 2:</b> Valor Transacción (VT) = ${money(d.m)} − ${money(D)} = <b>$${money(VT)}</b>`;
+              <b>Paso 2:</b> Valor Líquido (VT) = ${money(d.m)} − ${money(D)} = <b>$${money(VT)}</b>`;
     }
   },
   {
     id: 't3',
-    titulo: '3. Diagrama de Tiempo y Ecuaciones Equivalentes (Interés Simple)',
+    titulo: '3. Diagrama de Tiempo',
     bloque: 'Unidad 1',
-    concepto: 'El <b>diagrama de tiempo</b> representa gráficamente en una línea horizontal los ingresos (flechas arriba) y egresos (flechas abajo) en cada período. Las <b>ecuaciones de valor equivalente</b> permiten reemplazar un conjunto de deudas por otro pago único o varios pagos trasladando todos los flujos a una <b>fecha focal (FF)</b>.',
-    formulas: ['Σ Deudas en FF = Σ Pagos en FF', 'Traslado futuro: M = C(1 + i·t)  |  Traslado presente: C = M / (1 + i·t)'],
-    enunciado: 'Una deuda de D1 ($) vence en 2 meses y otra de D2 ($) vence en 6 meses. Se acuerda liquidarlas con un pago único en el mes 4 (Fecha Focal = mes 4) con tasa simple anual i (%). Calcula el valor del pago único X.',
+    concepto: 'Es una representación gráfica en una línea horizontal dividida en períodos donde se ubican los ingresos (flujos positivos, hacia arriba) y los egresos (flujos negativos, hacia abajo) para visualizar cómo cambia el dinero en el tiempo.',
+    formulas: ['Flujo neto en período k = Ingresos_k − Egresos_k', 'Traslado en el tiempo: M = C(1 + i·t)  |  C = M / (1 + i·t)'],
+    enunciado: 'En un diagrama de tiempo mensual se registra un ingreso inicial de I0 ($) en t = 0 y un egreso de E1 ($) al final del mes 1, con una tasa simple mensual i (%). Calcula el flujo neto en t = 0 y su equivalente al final del mes 3.',
+    inputs: [
+      {k:'i0', l:'Ingreso en t=0 ($)', v:1500},
+      {k:'e1', l:'Egreso en mes 1 ($)', v:500},
+      {k:'im', l:'Tasa mensual i (%)', v:1.5}
+    ],
+    calc(d){
+      const r = d.im / 100;
+      const neto0 = d.i0 - d.e1;
+      const vf3 = neto0 * (1 + r * 3);
+      return `<b>Diagrama (t = 0 a 3 meses):</b> Ingreso en 0 = $${money(d.i0)}, Egreso en 1 = $${money(d.e1)}.<br>
+              <b>Paso 1 (Saldo inicial neto):</b> $${money(d.i0)} − $${money(d.e1)} = <b>$${money(neto0)}</b><br>
+              <b>Paso 2 (Valor en mes 3):</b> $${money(neto0)} × (1 + ${r4(r)} × 3) = <b>$${money(vf3)}</b>`;
+    }
+  },
+  {
+    id: 't4',
+    titulo: '4. Ecuaciones Equivalentes',
+    bloque: 'Unidad 1',
+    concepto: 'Dos o más flujos o conjuntos de pagos son equivalentes cuando, al trasladarlos al mismo instante de tiempo (fecha focal) bajo una tasa de interés dada, tienen el mismo valor económico.',
+    formulas: ['Valor_A(FF) = Valor_B(FF)', 'C = M / (1 + i·t)  |  M = C · (1 + i·t)'],
+    enunciado: 'Un pago de P1 ($) vence hoy (mes 0). Se desea saber a qué monto equivalente P2 ($) corresponde dentro de n (meses) bajo una tasa de interés simple mensual i (%).',
+    inputs: [
+      {k:'p1', l:'Pago hoy P1 ($)', v:2000},
+      {k:'im', l:'Tasa mensual i (%)', v:2},
+      {k:'n', l:'Meses transcurridos n', v:5}
+    ],
+    calc(d){
+      const r = d.im / 100;
+      const p2 = d.p1 * (1 + r * d.n);
+      return `<b>Equivalencia a ${d.n} meses:</b> P2 = ${money(d.p1)} × (1 + ${r4(r)} × ${d.n})<br>
+              <b>Resultado:</b> Monto equivalente en el mes ${d.n} = <b>$${money(p2)}</b>`;
+    }
+  },
+  {
+    id: 't5',
+    titulo: '5. Ecuaciones de Valor',
+    bloque: 'Unidad 1',
+    concepto: 'Es una igualdad planteada en una fecha focal (FF) donde la suma de las obligaciones (deudas) llevadas a esa fecha es igual a la suma de los nuevos pagos o abonos llevados a la misma fecha para reestructurar una deuda.',
+    formulas: ['Σ Deudas llevadas a FF = Σ Nuevos pagos llevados a FF', 'M = C(1 + i·t)  |  C = M / (1 + i·t)'],
+    enunciado: 'Una deuda de D1 ($) vence en 2 meses y otra de D2 ($) vence en 6 meses. Se acuerda pagarlas con un pago único X en el mes 4 (Fecha Focal = mes 4) a interés simple anual i (%). Calcula X.',
     inputs: [
       {k:'d1', l:'Deuda 1 (mes 2) $', v:1200},
       {k:'d2', l:'Deuda 2 (mes 6) $', v:1800},
@@ -512,18 +553,18 @@ const TEMAS_DATA = [
       const v2 = d.d2 / (1 + r * (2/12));
       const X = v1 + v2;
       return `<b>Fecha Focal (FF = Mes 4):</b> Deuda 1 avanza 2 meses; Deuda 2 retrocede 2 meses.<br>
-              <b>Paso 1:</b> Valor D1 en mes 4 = ${money(d.d1)} × (1 + ${r4(r)}×2/12) = <b>$${money(v1)}</b><br>
-              <b>Paso 2:</b> Valor D2 en mes 4 = ${money(d.d2)} / (1 + ${r4(r)}×2/12) = <b>$${money(v2)}</b><br>
-              <b>Resultado:</b> Pago único X = $${money(v1)} + $${money(v2)} = <b>$${money(X)}</b>`;
+              <b>Paso 1:</b> D1 en mes 4 = ${money(d.d1)} × (1 + ${r4(r)}×2/12) = <b>$${money(v1)}</b><br>
+              <b>Paso 2:</b> D2 en mes 4 = ${money(d.d2)} / (1 + ${r4(r)}×2/12) = <b>$${money(v2)}</b><br>
+              <b>Ecuación de valor:</b> X = $${money(v1)} + $${money(v2)} = <b>$${money(X)}</b>`;
     }
   },
   {
-    id: 't4',
-    titulo: '4. Interés Compuesto',
+    id: 't6',
+    titulo: '6. Interés Compuesto',
     bloque: 'Unidad 2',
-    concepto: 'Es aquel en el cual los intereses generados al final de cada período de capitalización se suman al capital anterior, formando un nuevo capital que genera intereses en el siguiente período (capitalización de intereses).',
+    concepto: 'Es aquel en el cual los intereses generados al final de cada período se suman al capital anterior, formando un nuevo capital que genera intereses en los siguientes períodos (capitalización compuesta).',
     formulas: ['M = C · (1 + i)ⁿ', 'C = M / (1 + i)ⁿ', 'I = M − C'],
-    enunciado: 'Se invierte un capital C ($) al i (% por período) capitalizable periódicamente durante n (períodos). Determina el monto compuesto final (M) y el interés compuesto ganado (I).',
+    enunciado: 'Se invierte un capital C ($) a una tasa por período i (%) durante n (períodos) bajo interés compuesto. Determina el monto compuesto final (M) y el interés compuesto ganado (I).',
     inputs: [
       {k:'c', l:'Capital C ($)', v:3000},
       {k:'i', l:'Tasa por período i (%)', v:1.5},
@@ -539,32 +580,33 @@ const TEMAS_DATA = [
     }
   },
   {
-    id: 't5',
-    titulo: '5. Tasas Equivalentes, Efectiva (TEA) y Nominal (TNA)',
+    id: 't7',
+    titulo: '7. Tasas Equivalentes, Efectiva y Nominal',
     bloque: 'Unidad 2',
-    concepto: 'La <b>Tasa Nominal (j)</b> es una tasa anual de referencia que se divide entre m capitalizaciones al año. La <b>Tasa Efectiva Anual (TEA)</b> refleja el rendimiento real tras capitalizar intereses en el año. Dos tasas son <b>equivalentes</b> si producen el mismo monto al final de un año.',
+    concepto: 'La <b>tasa nominal (j)</b> es una tasa anual de referencia dividida entre m períodos al año. La <b>tasa efectiva (TEA)</b> mide el rendimiento real anual con capitalización. Dos tasas son <b>equivalentes</b> si producen el mismo monto en el mismo plazo.',
     formulas: ['i_período = j / m', 'TEA = (1 + j / m)ᵐ − 1', 'i_eq = (1 + TEA)^(1/m₂) − 1'],
-    enunciado: 'Dada una tasa nominal anual j (%) con m capitalizaciones al año (ej. m=12 mensual, m=4 trimestral), calcula la tasa efectiva por período, la Tasa Efectiva Anual (TEA) y la tasa efectiva trimestral equivalente.',
+    enunciado: 'Dada una tasa nominal anual j (%) con m capitalizaciones al año (ej. m=12 mensual), calcula la tasa por período, la Tasa Efectiva Anual (TEA) y la tasa efectiva trimestral equivalente.',
     inputs: [
       {k:'j', l:'Tasa Nominal j (%)', v:18},
       {k:'m', l:'Capitalizaciones/año (m)', v:12}
     ],
     calc(d){
-      const ip = (d.j / 100) / d.m;
-      const tea = Math.pow(1 + ip, d.m) - 1;
+      const mSafe = d.m > 0 ? d.m : 1;
+      const ip = (d.j / 100) / mSafe;
+      const tea = Math.pow(1 + ip, mSafe) - 1;
       const itrim = Math.pow(1 + tea, 1/4) - 1;
-      return `<b>Paso 1 (Tasa periódica):</b> i = ${d.j}% / ${d.m} = <b>${r4(ip*100)}%</b> por período.<br>
-              <b>Paso 2 (Tasa Efectiva Anual):</b> TEA = (1 + ${r4(ip)})^${d.m} − 1 = <b>${r4(tea*100)}%</b><br>
-              <b>Paso 3 (Equivalente trimestral m₂=4):</b> i_trim = (1 + ${r4(tea)})^(1/4) − 1 = <b>${r4(itrim*100)}%</b>`;
+      return `<b>Paso 1 (Tasa periódica):</b> i = ${d.j}% / ${mSafe} = <b>${r4(ip*100)}%</b> por período.<br>
+              <b>Paso 2 (Tasa Efectiva Anual):</b> TEA = (1 + ${r4(ip)})^${mSafe} − 1 = <b>${r4(tea*100)}%</b><br>
+              <b>Paso 3 (Equivalente trimestral):</b> i_trim = (1 + ${r4(tea)})^(1/4) − 1 = <b>${r4(itrim*100)}%</b>`;
     }
   },
   {
-    id: 't6',
-    titulo: '6. Ecuaciones de Valor Equivalente (Interés Compuesto)',
+    id: 't8',
+    titulo: '8. Ecuaciones de Valor Equivalente',
     bloque: 'Unidad 2',
-    concepto: 'Consiste en igualar en una fecha focal (FF) las obligaciones originales y las nuevas propuestas utilizando interés compuesto. A diferencia del interés simple, en interés compuesto el resultado es exacto sin importar qué fecha focal se elija.',
-    formulas: ['VP = VF · (1 + i)⁻ⁿ', 'VF = VP · (1 + i)ⁿ', 'Σ Obligaciones(FF) = Σ Pagos(FF)'],
-    enunciado: 'Una empresa tiene una deuda de D ($) que vence dentro de n (meses). Propone pagarla hoy (mes 0) con una tasa compuesta mensual i (%). ¿Cuál es el valor equivalente hoy?',
+    concepto: 'Consiste en igualar en una fecha focal (FF) el valor actual o futuro de deudas y pagos utilizando factores de interés compuesto. En interés compuesto, el valor de la incógnita es independiente de la fecha focal elegida.',
+    formulas: ['VP = VF · (1 + i)⁻ⁿ', 'VF = VP · (1 + i)ⁿ', 'Σ Deudas(FF) = Σ Pagos(FF)'],
+    enunciado: 'Una obligación de D ($) vence dentro de n (meses). Se desea conocer su valor equivalente hoy (t = 0) aplicando una tasa compuesta mensual i (%).',
     inputs: [
       {k:'d', l:'Deuda futura D ($)', v:5000},
       {k:'i', l:'Tasa mensual i (%)', v:1.2},
@@ -573,18 +615,18 @@ const TEMAS_DATA = [
     calc(d){
       const r = d.i / 100;
       const X = d.d * Math.pow(1 + r, -d.n);
-      return `<b>Fecha Focal (Hoy, t = 0):</b> Se traslada la deuda ${d.n} meses hacia el presente.<br>
+      return `<b>Fecha Focal (Hoy, t = 0):</b> Se descuenta la deuda ${d.n} meses al presente.<br>
               <b>Fórmula:</b> X = ${money(d.d)} × (1 + ${r4(r)})^(-${d.n})<br>
-              <b>Resultado:</b> Pago equivalente hoy X = <b>$${money(X)}</b>`;
+              <b>Resultado:</b> Valor equivalente hoy X = <b>$${money(X)}</b>`;
     }
   },
   {
-    id: 't7',
-    titulo: '7. Anualidades y Tipos de Anualidades',
+    id: 't9',
+    titulo: '9. Anualidades',
     bloque: 'Unidad 3',
-    concepto: 'Una <b>anualidad</b> es una serie de pagos o cobros iguales (R) realizados a intervalos iguales de tiempo. Sus principales tipos son: <b>Vencida u ordinaria</b> (pago al final del período), <b>Anticipada</b> (pago al inicio del período), <b>Diferida</b> (comienza tras un plazo de gracia) y <b>Perpetua</b>.',
-    formulas: ['VP_vencida = R · [1 − (1 + i)⁻ⁿ] / i', 'VF_vencida = R · [(1 + i)ⁿ − 1] / i', 'VP_anticipada = VP_vencida · (1 + i)'],
-    enunciado: 'Se realizan n pagos periódicos iguales de renta R ($) con una tasa efectiva por período i (%). Calcula el Valor Presente y Valor Futuro tanto para anualidad Vencida como Anticipada.',
+    concepto: 'Es una sucesión de pagos, depósitos o retiros iguales (R) efectuados a intervalos de tiempo iguales (períodos constantes) bajo una tasa de interés.',
+    formulas: ['VP = R · [1 − (1 + i)⁻ⁿ] / i', 'VF = R · [(1 + i)ⁿ − 1] / i'],
+    enunciado: 'Se realizan n pagos periódicos vencidos iguales de renta R ($) con una tasa efectiva por período i (%). Calcula el Valor Presente (VP) y el Valor Futuro (VF) de la anualidad.',
     inputs: [
       {k:'r', l:'Renta periódica R ($)', v:350},
       {k:'i', l:'Tasa por período i (%)', v:1.5},
@@ -592,36 +634,85 @@ const TEMAS_DATA = [
     ],
     calc(d){
       const r = d.i / 100;
-      const vpV = d.r * (1 - Math.pow(1 + r, -d.n)) / r;
-      const vfV = d.r * (Math.pow(1 + r, d.n) - 1) / r;
-      const vpA = vpV * (1 + r);
-      const vfA = vfV * (1 + r);
-      return `<b>Anualidad Vencida:</b> VP = <b>$${money(vpV)}</b> | VF = <b>$${money(vfV)}</b><br>
-              <b>Anualidad Anticipada:</b> VP = $${money(vpV)} × (1 + ${r4(r)}) = <b>$${money(vpA)}</b> | VF = <b>$${money(vfA)}</b>`;
+      const vp = r !== 0 ? d.r * (1 - Math.pow(1 + r, -d.n)) / r : d.r * d.n;
+      const vf = r !== 0 ? d.r * (Math.pow(1 + r, d.n) - 1) / r : d.r * d.n;
+      return `<b>Datos:</b> R = $${money(d.r)}, i = ${d.i}% (${r4(r)}), n = ${d.n} pagos vencidos.<br>
+              <b>Valor Presente (VP):</b> <b>$${money(vp)}</b><br>
+              <b>Valor Futuro (VF):</b> <b>$${money(vf)}</b>`;
     }
   },
   {
-    id: 't8',
-    titulo: '8. Gradientes y Tipos de Gradientes (Aritmético y Geométrico)',
+    id: 't10',
+    titulo: '10. Tipos de Anualidades',
     bloque: 'Unidad 3',
-    concepto: 'Un <b>gradiente</b> es una serie de flujos de efectivo periódicos que aumentan o disminuyen de manera uniforme. Se clasifica en: <b>Gradiente Aritmético o Lineal</b> (varía en una cantidad constante <b>G</b> en dólares cada período) y <b>Gradiente Geométrico o Exponencial</b> (varía en un porcentaje constante <b>g</b> cada período).',
-    formulas: ['Aritmético: VP = A·[(1-(1+i)⁻ⁿ)/i] + (G/i)·[(1-(1+i)⁻ⁿ)/i - n(1+i)⁻ⁿ]', 'Geométrico (i ≠ g): VP = A · [1 − ((1+g)/(1+i))ⁿ] / (i − g)'],
-    enunciado: 'Un proyecto agrícola genera un primer flujo A ($) al final del mes 1, que luego se incrementa en un gradiente aritmético G ($ cada mes) durante n meses, con tasa i (% mensual). Calcula el Valor Presente Total.',
+    concepto: 'Según cuándo ocurren los pagos o su inicio, se clasifican en: <b>Vencida u ordinaria</b> (al final de cada período), <b>Anticipada</b> (al inicio de cada período), <b>Diferida</b> (inicia después de un período de gracia) y <b>Perpetua</b> (sin fin).',
+    formulas: ['VP_anticipada = VP_vencida · (1 + i)', 'VF_anticipada = VF_vencida · (1 + i)', 'VP_diferida = VP_vencida · (1 + i)⁻ᵏ'],
+    enunciado: 'Compara el Valor Presente de una serie de n cuotas de R ($) a una tasa i (%) por período cuando los pagos son vencidos, anticipados o diferidos k períodos de gracia.',
     inputs: [
-      {k:'a', l:'Base inicial A ($)', v:500},
-      {k:'g', l:'Gradiente G ($/mes)', v:50},
-      {k:'i', l:'Tasa mensual i (%)', v:2},
-      {k:'n', l:'Plazo n (meses)', v:6}
+      {k:'r', l:'Cuota R ($)', v:400},
+      {k:'i', l:'Tasa período i (%)', v:1.5},
+      {k:'n', l:'Número de cuotas n', v:8},
+      {k:'k', l:'Períodos de gracia k', v:2}
     ],
     calc(d){
       const r = d.i / 100;
-      const factorA = (1 - Math.pow(1 + r, -d.n)) / r;
-      const vpBase = d.a * factorA;
-      const vpGrad = (d.g / r) * (factorA - d.n * Math.pow(1 + r, -d.n));
-      const vpTotal = vpBase + vpGrad;
-      return `<b>Paso 1 (VP de la base A):</b> $${money(d.a)} × ${r4(factorA)} = <b>$${money(vpBase)}</b><br>
-              <b>Paso 2 (VP del gradiente G):</b> (${d.g}/${r4(r)}) × [${r4(factorA)} − ${d.n}(1+${r4(r)})⁻${d.n}] = <b>$${money(vpGrad)}</b><br>
-              <b>Resultado Total (VP):</b> $${money(vpBase)} + $${money(vpGrad)} = <b>$${money(vpTotal)}</b>`;
+      const vpV = r !== 0 ? d.r * (1 - Math.pow(1 + r, -d.n)) / r : d.r * d.n;
+      const vpA = vpV * (1 + r);
+      const vpD = vpV * Math.pow(1 + r, -d.k);
+      return `<b>Vencida (VP):</b> <b>$${money(vpV)}</b><br>
+              <b>Anticipada (VP × (1+i)):</b> <b>$${money(vpA)}</b><br>
+              <b>Diferida (${d.k} períodos gracia):</b> <b>$${money(vpD)}</b>`;
+    }
+  },
+  {
+    id: 't11',
+    titulo: '11. Gradientes',
+    bloque: 'Unidad 3',
+    concepto: 'Es una serie de flujos de efectivo periódicos que cambian de un período a otro siguiendo una ley de variación definida (creciente o decreciente), permitiendo hallar su valor presente o futuro mediante factores.',
+    formulas: ['VP_Aritmético = A·[(1-(1+i)⁻ⁿ)/i] + (G/i)·[(1-(1+i)⁻ⁿ)/i - n(1+i)⁻ⁿ]', 'VF_Aritmético = VP_Aritmético · (1 + i)ⁿ'],
+    enunciado: 'Un flujo inicia con un pago base A ($) al final del período 1 y aumenta en G ($ por período) durante n períodos a una tasa i (%). Calcula el Valor Presente Total y su Valor Futuro.',
+    inputs: [
+      {k:'a', l:'Pago base A ($)', v:500},
+      {k:'g', l:'Variación G ($)', v:50},
+      {k:'i', l:'Tasa período i (%)', v:2},
+      {k:'n', l:'Períodos n', v:6}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const fa = r !== 0 ? (1 - Math.pow(1 + r, -d.n)) / r : d.n;
+      const vpBase = d.a * fa;
+      const vpGrad = r !== 0 ? (d.g / r) * (fa - d.n * Math.pow(1 + r, -d.n)) : 0;
+      const vpTot = vpBase + vpGrad;
+      const vfTot = vpTot * Math.pow(1 + r, d.n);
+      return `<b>Base + Gradiente:</b> VP_base = $${money(vpBase)} + VP_gradiente = $${money(vpGrad)}<br>
+              <b>Valor Presente Total (VP):</b> <b>$${money(vpTot)}</b><br>
+              <b>Valor Futuro Equivalente (VF):</b> <b>$${money(vfTot)}</b>`;
+    }
+  },
+  {
+    id: 't12',
+    titulo: '12. Tipos de Gradientes (Aritmético y Geométrico)',
+    bloque: 'Unidad 3',
+    concepto: 'El <b>gradiente aritmético (G)</b> aumenta o disminuye en un monto fijo en dólares cada período; el <b>gradiente geométrico (g%)</b> aumenta o disminuye en un porcentaje constante cada período.',
+    formulas: ['Aritmético: VP = A·F_A + (G/i)·(F_A − n(1+i)⁻ⁿ)', 'Geométrico (i ≠ g): VP = A · [1 − ((1+g)/(1+i))ⁿ] / (i − g)'],
+    enunciado: 'Con un primer flujo A ($), tasa de interés i (%) y plazo n (períodos), compara el Valor Presente con un gradiente aritmético G ($/período) frente a un gradiente geométrico de tasa g (% por período).',
+    inputs: [
+      {k:'a', l:'Primer flujo A ($)', v:500},
+      {k:'g', l:'Gradiente aritmético G ($)', v:40},
+      {k:'pct', l:'Gradiente geométrico g (%)', v:5},
+      {k:'i', l:'Tasa interés i (%)', v:8},
+      {k:'n', l:'Períodos n', v:5}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const gPorc = d.pct / 100;
+      const fa = r !== 0 ? (1 - Math.pow(1 + r, -d.n)) / r : d.n;
+      const vpArit = d.a * fa + (r !== 0 ? (d.g / r) * (fa - d.n * Math.pow(1 + r, -d.n)) : 0);
+      const vpGeom = Math.abs(r - gPorc) > 1e-9
+        ? d.a * (1 - Math.pow((1 + gPorc) / (1 + r), d.n)) / (r - gPorc)
+        : d.a * d.n / (1 + r);
+      return `<b>VP Gradiente Aritmético (G = $${d.g}):</b> <b>$${money(vpArit)}</b><br>
+              <b>VP Gradiente Geométrico (g = ${d.pct}%):</b> <b>$${money(vpGeom)}</b>`;
     }
   }
 ];
@@ -629,7 +720,7 @@ const TEMAS_DATA = [
 let filtroUnidad = 'Todas';
 function renderTemas(){
   const unidades = ['Todas', 'Unidad 1', 'Unidad 2', 'Unidad 3'];
-  $('tema_pills').innerHTML = unidades.map(u => `<button type="button" class="pill ${filtroUnidad===u?'on':''}" data-u="${u}">${u === 'Todas' ? 'Todos los temas (8)' : u}</button>`).join('');
+  $('tema_pills').innerHTML = unidades.map(u => `<button type="button" class="pill ${filtroUnidad===u?'on':''}" data-u="${u}">${u === 'Todas' ? 'Todos los temas (12)' : u}</button>`).join('');
   $('tema_pills').querySelectorAll('button').forEach(b => b.onclick = () => { filtroUnidad = b.dataset.u; renderTemas(); });
 
   const lista = filtroUnidad === 'Todas' ? TEMAS_DATA : TEMAS_DATA.filter(t => t.bloque === filtroUnidad);
@@ -918,3 +1009,6 @@ $('fb_reset').onclick = () => { localStorage.removeItem('mf6c_fbcfg'); location.
 </script>
 </body>
 </html>
+```[cite: 3, 11]
+
+Solo cópialo, pégalo en tu `index.html` en GitHub, guarda con **Commit changes...** y recarga con **Ctrl + F5**. ¿Te gustaría revisar alguna otra cosa antes de enviarlo?
