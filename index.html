@@ -285,6 +285,7 @@ const FIREBASE_CONFIG = {
   appId: "1:550483396639:web:6b5d987e0b54b42cfe6d2a"
 };
 const CLAVE_BORRAR = "grupo10";
+const CLAVE_FOTOS = "grupo10";
 const MIEMBROS = ["Asunción Morocho Ashley Danna", "Asunción Morocho Ashley Priscila", "Reyna Flores Geancarlos Alexander", "Jacqueline Patricia Díaz Solís", "Lilian Zamora"];
 const MAX_KB = 700;
 
@@ -323,23 +324,36 @@ const colores = ['#14624b','#1f7aa6','#b86e00','#7a4fb0','#c2410c'];
 let site = {};
 try { const lsSite = JSON.parse(localStorage.getItem('mf6c_site')); if (lsSite) site = lsSite; } catch (e) {}
 
+let guardandoFoto = false;
+
 function aplicarFotosGuardadas(){
   if (site.banner) { $('banner_img').src = site.banner; $('banner_img').style.display = 'block'; }
   if (site.logo) { $('logo_img').src = site.logo; document.querySelectorAll('.flogo').forEach(el => el.src = site.logo); }
   renderTeam();
 }
 
-function guardarSite(){
+async function guardarSite(){
   try { localStorage.setItem('mf6c_site', JSON.stringify(site)); } catch (e) {}
-  if (db) {
-    db.collection('config').doc('site').set(site, { merge: true }).catch(err => console.error(err));
+  if (!db) { toast('Foto guardada en este navegador'); return; }
+  guardandoFoto = true;
+  try {
+    await db.collection('config').doc('site').set(site, { merge: true });
+    toast('Foto actualizada en la nube');
+  } catch (err) {
+    console.error('Error guardando foto en Firestore:', err);
+    toast('Guardada local; revisa permisos de Firestore en "config"');
+  } finally {
+    setTimeout(() => { guardandoFoto = false; }, 1200);
   }
 }
 
 if (db) {
   db.collection('config').doc('site').onSnapshot(doc => {
+    if (guardandoFoto) return;
     if (doc.exists) {
-      site = { ...site, ...doc.data() };
+      const nube = doc.data() || {};
+      const localActual = (() => { try { return JSON.parse(localStorage.getItem('mf6c_site')) || {}; } catch (e) { return {}; } })();
+      site = { ...nube, ...localActual };
       aplicarFotosGuardadas();
     }
   }, err => console.error(err));
@@ -354,19 +368,37 @@ function renderTeam(){
 aplicarFotosGuardadas();
 
 let camTarget = null;
+function pedirClaveFoto(destino){
+  const clave = prompt("Ingresa la clave del Grupo 10 para cambiar esta foto:");
+  if (clave === null) return;
+  if (clave.trim() === CLAVE_FOTOS) {
+    camTarget = destino;
+    $('pick').click();
+  } else {
+    toast("Clave incorrecta. Solo los integrantes pueden cambiar las fotos.");
+  }
+}
+
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-cam]');
-  if (c) { camTarget = 'f' + c.dataset.cam; $('pick').click(); }
+  if (c) { pedirClaveFoto('f' + c.dataset.cam); }
 });
-$('banner_btn').onclick = () => { camTarget = 'banner'; $('pick').click(); };
-$('logo_btn').onclick = () => { camTarget = 'logo'; $('pick').click(); };
+$('banner_btn').onclick = () => pedirClaveFoto('banner');
+$('logo_btn').onclick = () => pedirClaveFoto('logo');
 $('pick').onchange = async () => {
   const f = $('pick').files[0]; if (!f || !camTarget) return;
-  const data = await comprimir(f, 600, 0.65);
-  site[camTarget] = data;
-  aplicarFotosGuardadas();
-  guardarSite();
-  toast('Imagen guardada');
+  try {
+    const data = await comprimir(f, 600, 0.65);
+    site[camTarget] = data;
+    aplicarFotosGuardadas();
+    await guardarSite();
+  } catch (e) {
+    console.error(e);
+    toast('No se pudo procesar la imagen');
+  } finally {
+    $('pick').value = '';
+    camTarget = null;
+  }
 };
 
 /* ====== TEMARIO DEL PRIMER PARCIAL (CONCEPTOS, FÓRMULAS Y EJERCICIOS INTERACTIVOS) ====== */
