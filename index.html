@@ -1,194 +1,920 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Calculadoras de Ingeniería Económica</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingeniería Económica · Grupo 10 · Universidad Agraria del Ecuador</title>
+<link rel="icon" id="favicon" href="logo.jpg">
+<script>function lf(i){i.onerror=null;i.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#0b3b2e"/><text x="50" y="62" font-size="32" font-weight="800" text-anchor="middle" fill="#f2b705" font-family="Arial">UAE</text></svg>')}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{--bg:#fff;--tx:#1f1f1f;--mu:#5a5a5a;--pk:#fbe0dd;--bx:#f3f3f3;--bd:#222;--ac:#a3322a;--up:#1d7a46;--dn:#b3261e;box-sizing:border-box;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--tx:#eee;--mu:#b4b4b4;--pk:#3b2928;--bx:#262626;--bd:#cfcfcf;--ac:#ff9d94;--up:#6fd09a;--dn:#ff8f87;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#161616;--tx:#eee;--mu:#b4b4b4;--pk:#3b2928;--bx:#262626;--bd:#cfcfcf;--ac:#ff9d94;--up:#6fd09a;--dn:#ff8f87;color-scheme:dark}
-*,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px)}
-main{max-width:760px;margin:0 auto;padding:16px 0 40px}
-h1{font-size:1.4rem;margin:.2rem 0 .8rem}
-h2{font-size:1.15rem;margin:.6rem 0}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-nav button{font:inherit;padding:6px 10px;border:1px solid var(--bd);background:var(--bx);color:var(--tx);border-radius:6px;cursor:pointer}
-nav button[aria-selected=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
-.lnk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
-.def{background:var(--bx);border-left:4px solid var(--ac);padding:8px 12px;margin-bottom:10px;border-radius:4px;font-size:.95rem}
-.def p{margin:.3rem 0}code{font-family:Consolas,monospace;background:var(--pk);padding:1px 5px;border-radius:3px;white-space:nowrap}
-.card{background:var(--pk);padding:16px;border-radius:6px}
-.box{background:var(--bx);border:1px solid var(--bd);border-radius:4px;padding:10px 14px;margin-bottom:18px}
-.box label{font-weight:bold;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-label.f{display:flex;align-items:center;gap:10px;margin:6px 0}
-label.f>span{flex:0 0 40%;min-width:130px}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:5px 8px;min-width:0}
-label.f input{flex:1;text-align:right}
-select{cursor:pointer}
-.res{display:flex;justify-content:space-between;gap:12px;background:var(--bx);border:1px solid var(--bd);border-radius:4px;padding:12px 14px;margin-top:20px;font-weight:bold}
-.res span{text-align:right}
-details{margin-top:12px}summary{cursor:pointer;font-weight:bold}
-ol{padding-left:22px}li{margin:4px 0;overflow-wrap:anywhere}
-.err{color:var(--dn);font-weight:normal}
-table{border-collapse:collapse;width:100%}td{padding:3px 4px}td input,td select{width:100%}
-.sv{width:100%;max-width:100%;overflow-x:auto;display:block}
-.sv .ax{stroke:var(--tx)}.sv .u{stroke:var(--up);fill:var(--up)}.sv .d{stroke:var(--dn);fill:var(--dn)}.sv text{fill:var(--tx);font-size:12px}
-footer{color:var(--mu);font-size:.85rem;margin-top:24px}
-</style></head><body><main>
-<h1>Calculadoras de Ingeniería Económica</h1>
-<nav id="nav" role="tablist"></nav><div id="ps"></div>
-<footer>Cambie los datos y el resultado se actualiza solo. Revise siempre las unidades y la base de días.</footer>
-</main>
-<script>
-const P=s=>{s=String(s).replace('%','').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)};
-const F=(x,d=4)=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:d});
-const per=(u,b)=>({días:b,meses:12,trimestres:4,semestres:2,años:1})[u];
-const UN=['días','meses','trimestres','semestres','años'];
-const FR=[['Anual',1],['Semestral',2],['Cuatrimestral',3],['Trimestral',4],['Bimestral',6],['Mensual',12],['Quincenal',24],['Diaria',360]];
-const BASE=[['Año comercial (360 días)',360],['Año real (365 días)',365]];
-const need=(v,ks)=>{for(const k of ks)if(!isFinite(v[k]))throw Error('Complete todos los datos.')};
-const bis=(g,lo,hi)=>{let a=lo,b=hi,ga=g(a),gb=g(b);if(!isFinite(ga)||!isFinite(gb)||ga*gb>0)throw Error('No hay solución con estos datos.');for(let j=0;j<200;j++){const m=(a+b)/2,gm=g(m);if(ga*gm<=0){b=m;gb=gm}else{a=m;ga=gm}}return(a+b)/2};
-const R2=x=>'$ '+F(x), PC=x=>F(x*100)+' %';
-const a=(i,n)=>i===0?n:(1-Math.pow(1+i,-n))/i, s_=(i,n)=>i===0?n:(Math.pow(1+i,n)-1)/i;
-const tm=(y,v)=>F(y*per(v.tu,v.base))+' '+v.tu;
+:root{--verde:#0b3b2e;--verde2:#14624b;--hoja:#bfe35a;--oro:#f2b705;--azul:#1f7aa6;--fondo:#eef4ef;--tinta:#16251f;--gris:#5d6e66;--linea:#d3e0d8;--rojo:#d33}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',system-ui,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.6}
+h1,h2,h3{font-family:'Bricolage Grotesque','Source Sans 3',sans-serif;line-height:1.1}
+/* PORTADA */
+.banner-wrap{background:linear-gradient(120deg,#d9efe0,#fff7dc);border-bottom:6px solid var(--oro)}
+.banner{display:block;width:100%;max-width:1400px;margin:0 auto;height:auto;min-height:120px;object-fit:cover}
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#052219 0%,var(--verde) 55%,var(--verde2) 100%);color:#fff;padding:46px 20px 54px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(242,183,5,.35),transparent 70%)}
+.hero::before{width:380px;height:380px;right:-90px;top:-120px}
+.hero::after{width:300px;height:300px;left:-80px;bottom:-140px;background:radial-gradient(circle,rgba(191,227,90,.3),transparent 70%)}
+.hero-in{position:relative;max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:34px}
+.logo{width:clamp(120px,18vw,190px);aspect-ratio:1;border-radius:50%;background:#fff;padding:8px;border:7px solid var(--oro);box-shadow:0 0 0 6px rgba(242,183,5,.25),0 12px 40px rgba(0,0,0,.45);flex:none;animation:flota 4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-8px)}}
+.lema{display:inline-block;background:var(--oro);color:var(--verde);font-weight:700;padding:5px 16px;border-radius:99px;margin-bottom:12px;font-size:.95rem}
+.hero h1{font-size:clamp(2.1rem,6vw,4.2rem);font-weight:800;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+.hero h1 em{font-style:normal;color:var(--oro);display:block}
+.pi{font-size:1.12rem;margin:12px 0 16px;color:#e5f3ea;font-weight:600}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:7px 18px;border-radius:99px;font-weight:700}
+.c1{background:#fff;color:var(--verde)}.c2{background:var(--hoja);color:var(--verde)}.c3{background:var(--oro);color:var(--verde)}
+.stats{max-width:1120px;margin:-30px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;position:relative;z-index:5}
+.st{background:#fff;border-radius:14px;padding:16px;text-align:center;border-bottom:5px solid var(--oro);box-shadow:0 8px 22px rgba(11,59,46,.15)}
+.st i{font-size:1.6rem;color:var(--verde2)}.st b{display:block;font:800 1.6rem 'Bricolage Grotesque';color:var(--verde)}.st span{font-size:.85rem;color:var(--gris)}
+nav{position:sticky;top:0;z-index:20;background:var(--verde);border-bottom:4px solid var(--oro);display:flex;justify-content:center;gap:6px;padding:8px;flex-wrap:wrap;margin-top:26px}
+nav button{border:0;background:rgba(255,255,255,.08);padding:11px 18px;border-radius:8px;font:700 .96rem 'Source Sans 3',sans-serif;color:#e5f3ea;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.2)}nav button.on{background:var(--oro);color:var(--verde)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:30px 18px 60px}
+.tab{display:none}.tab.on{display:block;animation:ent .4s}
+@keyframes ent{from{opacity:0;transform:translateY(10px)}}
+h2{font-size:1.9rem;color:var(--verde);margin-bottom:6px}
+.sub{color:var(--gris);margin-bottom:22px}
+.panel{background:#fff;border:1px solid var(--linea);border-top:5px solid var(--oro);border-radius:12px;padding:22px;margin-bottom:20px}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.m{background:#fff;border:1px solid var(--linea);border-bottom:5px solid var(--oro);border-radius:12px;padding:22px;text-align:center;transition:.25s}
+.m:hover{transform:translateY(-6px);box-shadow:0 12px 26px rgba(11,59,46,.18)}
+.av{width:104px;height:104px;border-radius:50%;margin:0 auto 12px;position:relative;overflow:hidden;display:grid;place-items:center;font:800 2rem 'Bricolage Grotesque';color:#fff;border:4px solid var(--oro)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.m b{display:block;color:var(--verde)}.m span{font-size:.85rem;color:var(--gris)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.fcard{border-radius:12px;padding:16px;color:#fff;font-size:.98rem}
+.fcard h4{font:800 1.1rem 'Bricolage Grotesque';margin-bottom:6px}
+.fcard code{display:block;background:rgba(0,0,0,.22);border-radius:6px;padding:6px 10px;margin-top:4px;font-size:1rem}
+.aviso{background:#fff7dc;border:1px solid var(--oro);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:.92rem}
+.aviso.ok{background:#e3f6ea;border-color:var(--verde2)}
+.f{display:grid;gap:10px}.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #bccdc3;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:100px;resize:vertical}
+label{font-weight:700;font-size:.88rem;color:var(--verde)}
+.btn{border:0;background:var(--verde2);color:#fff;padding:11px 22px;border-radius:8px;font:700 .95rem 'Source Sans 3';cursor:pointer;justify-self:start;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--verde)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.xl{font-size:1.05rem;padding:14px 26px}
+.btn.s{background:none;color:var(--verde2);border:1px solid var(--linea);padding:6px 12px;font-size:.85rem}.btn.s:hover{background:var(--fondo)}
+.post{--c:#14624b;background:#fff;border:1px solid var(--linea);border-left:7px solid var(--c);border-radius:12px;padding:20px;margin-bottom:18px}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pa{width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.ph small{color:var(--gris);display:block;font-size:.8rem}
+.tag{margin-left:auto;background:var(--c);color:#fff;font-size:.78rem;font-weight:700;padding:3px 12px;border-radius:99px}
+.plogo{width:36px;height:36px;border-radius:50%;border:2px solid var(--oro);background:#fff}
+.post h3{font-size:1.25rem;margin-bottom:6px;color:var(--verde)}
+.post .tx{white-space:pre-wrap;max-width:75ch}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.imgs img{width:100%;height:170px;object-fit:cover;border-radius:8px;border:1px solid var(--linea);cursor:zoom-in}
+.arch{display:inline-flex;gap:10px;align-items:center;margin:12px 8px 0 0;padding:8px 14px 8px 8px;background:var(--fondo);border:1px solid var(--linea);border-radius:8px;color:var(--verde);font-weight:700;text-decoration:none;font-size:.9rem}
+.arch:hover{background:#e3f6ea}button.arch{cursor:pointer;font-family:inherit}
+.ext{background:#1d6f42;color:#fff;border-radius:6px;padding:3px 9px;font-size:.78rem}.ext.o{background:var(--gris)}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.coms{margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}
+.com{background:var(--fondo);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:.93rem}
+.com b{color:var(--verde)}.com small{color:var(--gris);margin-left:6px}
+.cf{display:grid;grid-template-columns:150px 1fr auto;gap:8px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.calc{background:#fff;border:1px solid var(--linea);border-top:5px solid var(--verde2);border-radius:12px;padding:20px}
+.calc h3{color:var(--verde);margin-bottom:12px}
+/* CALCULADORA */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pill{border:2px solid var(--verde2);background:#fff;color:var(--verde2);border-radius:99px;padding:9px 18px;font:700 .95rem 'Source Sans 3';cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.pill.on{background:var(--verde2);color:#fff}
+.cw{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:20px;align-items:start}
+.rbox{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rk{flex:1;min-width:170px;background:linear-gradient(135deg,var(--verde2),var(--verde));color:#fff;border-radius:12px;padding:14px 16px;border-bottom:5px solid var(--oro)}
+.rk small{opacity:.85;display:block}.rk b{font:800 1.6rem 'Bricolage Grotesque'}
+.steps{list-style:none;counter-reset:s;display:grid;gap:8px;margin-bottom:16px}
+.steps li{counter-increment:s;background:var(--fondo);border-left:5px solid var(--oro);border-radius:8px;padding:9px 12px 9px 46px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--verde2);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.dg{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:8px;overflow-x:auto}
+.dg svg{width:100%;min-width:520px;height:auto;display:block}
+.vacio{text-align:center;color:var(--gris);padding:34px;border:2px dashed var(--linea);border-radius:12px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:50;cursor:zoom-out}
+#lb img{max-width:92vw;max-height:90vh;border-radius:8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--verde);color:#fff;padding:11px 20px;border-radius:8px;display:none;z-index:60;max-width:90vw;border:2px solid var(--oro)}
+footer{background:var(--verde);color:#d3e6dc;text-align:center;font-size:.9rem;padding:26px 20px;border-top:4px solid var(--oro)}
+footer img{width:70px;height:70px;border-radius:50%;background:#fff;padding:3px;margin-bottom:8px}
 
-const C=[
-{id:'simple',name:'Interés simple',
-def:'<p>Interés que se calcula siempre sobre el capital inicial. El tiempo se convierte a años.</p><p><code>I = C · i · t</code> &nbsp; <code>M = C(1 + i·t)</code></p><p>C: capital inicial · i: tasa anual · t: tiempo en años · I: intereses totales · M: capital final.</p>',
-solve:[['I','Intereses totales'],['i','Tipo de interés'],['C','Capital inicial'],['M','Capital final'],['t','Tiempo']],
-uses:{I:['C','i','t'],M:['C','i','t'],i:['C','I','t'],C:['I','i','t'],t:['C','I','i']},
-fields:[{k:'C',l:'Capital inicial',d:'100.000,00'},{k:'I',l:'Intereses totales',d:'129.750,00'},{k:'i',l:'Tipo de interés (anual)',r:1,d:'8,65%'},{k:'t',l:'Tiempo',d:'15,00',T:1},{k:'base',l:'Base del año',S:BASE,w:1}],
-calc(s,v){const y=v.t/per(v.tu,v.base),{C,i,I}=v;
-if(s==='I'){need(v,['C','i','t']);const r=C*i*y;return{r:R2(r),st:['I = C · i · t',`I = ${F(C)} × ${F(i)} × ${F(y)} = ${F(r)}`,`M = C + I = ${F(C+r)}`]}}
-if(s==='M'){need(v,['C','i','t']);const r=C*(1+i*y);return{r:R2(r),st:['M = C(1 + i·t)',`M = ${F(C)} × (1 + ${F(i)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='i'){need(v,['C','I','t']);const r=I/(C*y);return{r:PC(r),st:['i = I / (C · t)',`i = ${F(I)} / (${F(C)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='C'){need(v,['I','i','t']);const r=I/(i*y);return{r:R2(r),st:['C = I / (i · t)',`C = ${F(I)} / (${F(i)} × ${F(y)}) = ${F(r)}`]}}
-need(v,['C','I','i']);const r=I/(C*i);return{r:tm(r,v),st:['t = I / (C · i)  (en años)',`t = ${F(I)} / (${F(C)} × ${F(i)}) = ${F(r)} años`]}}},
-{id:'desc',name:'Descuento simple',
-def:'<p>Descuento comercial: se calcula sobre el valor nominal (monto a pagar al vencimiento).</p><p><code>D = M · d · t</code> &nbsp; <code>VT = M(1 − d·t)</code></p><p>M: valor nominal · d: tasa de descuento anual · t: tiempo en años · D: descuento · VT: valor actual o líquido.</p>',
-solve:[['D','Descuento'],['VT','Valor actual (líquido)'],['M','Valor nominal'],['d','Tasa de descuento'],['t','Tiempo']],
-uses:{D:['M','d','t'],VT:['M','d','t'],M:['VT','d','t'],d:['M','VT','t'],t:['M','VT','d']},
-fields:[{k:'M',l:'Valor nominal',d:'50.000,00'},{k:'VT',l:'Valor actual (líquido)',d:'48.875,00'},{k:'d',l:'Tasa de descuento (anual)',r:1,d:'9%'},{k:'t',l:'Tiempo',d:'90',T:1,u:'días'},{k:'base',l:'Base del año',S:BASE,w:1}],
-calc(s,v){const y=v.t/per(v.tu,v.base),{M,VT,d}=v;
-if(s==='D'){need(v,['M','d','t']);const r=M*d*y;return{r:R2(r),st:['D = M · d · t',`D = ${F(M)} × ${F(d)} × ${F(y)} = ${F(r)}`,`VT = M − D = ${F(M-r)}`]}}
-if(s==='VT'){need(v,['M','d','t']);const r=M*(1-d*y);return{r:R2(r),st:['VT = M(1 − d·t)',`VT = ${F(M)} × (1 − ${F(d)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='M'){need(v,['VT','d','t']);const r=VT/(1-d*y);return{r:R2(r),st:['M = VT / (1 − d·t)',`M = ${F(VT)} / (1 − ${F(d)} × ${F(y)}) = ${F(r)}`]}}
-if(s==='d'){need(v,['M','VT','t']);const r=(M-VT)/(M*y);return{r:PC(r),st:['d = (M − VT) / (M · t)',`d = (${F(M)} − ${F(VT)}) / (${F(M)} × ${F(y)}) = ${F(r)}`]}}
-need(v,['M','VT','d']);const r=(M-VT)/(M*d);return{r:tm(r,v),st:['t = (M − VT) / (M · d)  (en años)',`t = ${F(r)} años`]}}},
-{id:'comp',name:'Interés compuesto',
-def:'<p>Los intereses se suman al capital en cada periodo y generan nuevos intereses.</p><p><code>M = C(1 + i)ⁿ</code> &nbsp; <code>I = M − C</code></p><p>C: capital inicial · i: tasa anual · n: tiempo en años · M: capital final · I: intereses totales.</p>',
-solve:[['I','Intereses totales'],['i','Tipo de interés'],['C','Capital inicial'],['M','Capital final'],['n','Tiempo en años']],
-uses:{I:['C','i','n'],M:['C','i','n'],C:['M','i','n'],i:['C','M','n'],n:['C','M','i']},
-fields:[{k:'C',l:'Capital inicial',d:'100.000,00'},{k:'M',l:'Capital final',d:'347.093,08'},{k:'i',l:'Tipo de interés (anual)',r:1,d:'8,65%'},{k:'n',l:'Tiempo (años)',d:'15,00'}],
-calc(s,v){const{C,M,i,n}=v;
-if(s==='I'){need(v,['C','i','n']);const m=C*Math.pow(1+i,n);return{r:R2(m-C),st:['M = C(1 + i)ⁿ',`M = ${F(C)} × (1 + ${F(i)})^${F(n)} = ${F(m)}`,`I = M − C = ${F(m-C)}`]}}
-if(s==='M'){need(v,['C','i','n']);const m=C*Math.pow(1+i,n);return{r:R2(m),st:['M = C(1 + i)ⁿ',`M = ${F(C)} × (1 + ${F(i)})^${F(n)} = ${F(m)}`]}}
-if(s==='C'){need(v,['M','i','n']);const r=M/Math.pow(1+i,n);return{r:R2(r),st:['C = M / (1 + i)ⁿ',`C = ${F(M)} / (1 + ${F(i)})^${F(n)} = ${F(r)}`]}}
-if(s==='i'){need(v,['C','M','n']);const r=Math.pow(M/C,1/n)-1;return{r:PC(r),st:['i = (M / C)^(1/n) − 1',`i = (${F(M)} / ${F(C)})^(1/${F(n)}) − 1 = ${F(r)}`]}}
-need(v,['C','M','i']);const r=Math.log(M/C)/Math.log(1+i);return{r:F(r)+' años',st:['n = ln(M / C) / ln(1 + i)',`n = ln(${F(M)} / ${F(C)}) / ln(1 + ${F(i)}) = ${F(r)}`]}}},
-{id:'tasas',name:'Tasas equivalentes, efectiva y nominal',
-def:'<p>Dos tasas son equivalentes si producen el mismo monto en el mismo tiempo.</p><p><code>ie = (1 + j/m)ᵐ − 1</code> &nbsp; <code>j = m[(1 + ie)^(1/m) − 1]</code> &nbsp; <code>i₂ = (1 + i₁)^(m₁/m₂) − 1</code></p><p>j: tasa nominal anual · m: capitalizaciones por año · ie: tasa efectiva anual · m₁, m₂: periodos por año de cada tasa.</p>',
-solve:[['ie','Tasa efectiva anual (desde nominal)'],['j','Tasa nominal (desde efectiva anual)'],['eq','Tasa equivalente de otro periodo']],
-uses:{ie:['j','m'],j:['ie','m'],eq:['i1','f1','f2']},
-fields:[{k:'j',l:'Tasa nominal anual',r:1,d:'12%'},{k:'ie',l:'Tasa efectiva anual',r:1,d:'12,6825%'},{k:'m',l:'Se capitaliza',S:FR,d:12},{k:'i1',l:'Tasa dada (del periodo)',r:1,d:'3%'},{k:'f1',l:'Periodo de la tasa dada',S:FR,d:4},{k:'f2',l:'Periodo de la tasa buscada',S:FR,d:12}],
-calc(s,v){const{j,ie,m,i1,f1,f2}=v;
-if(s==='ie'){need(v,['j']);const r=Math.pow(1+j/m,m)-1;return{r:PC(r),st:['ie = (1 + j/m)ᵐ − 1',`ie = (1 + ${F(j)}/${m})^${m} − 1 = ${F(r)}`]}}
-if(s==='j'){need(v,['ie']);const r=m*(Math.pow(1+ie,1/m)-1);return{r:PC(r),st:['j = m[(1 + ie)^(1/m) − 1]',`j = ${m} × [(1 + ${F(ie)})^(1/${m}) − 1] = ${F(r)}`]}}
-need(v,['i1']);const r=Math.pow(1+i1,f1/f2)-1;return{r:PC(r),st:['i₂ = (1 + i₁)^(m₁/m₂) − 1',`i₂ = (1 + ${F(i1)})^(${f1}/${f2}) − 1 = ${F(r)}`]}}},
-{id:'anu',name:'Anualidades',
-def:'<p>Serie de pagos iguales (R) en periodos iguales. Tipos: <b>vencida</b> (pago al final), <b>anticipada</b> (al inicio), <b>diferida</b> (empieza tras k periodos) y <b>perpetua</b> (sin fin).</p><p><code>VP = R·[1 − (1+i)⁻ⁿ]/i</code> &nbsp; <code>VF = R·[(1+i)ⁿ − 1]/i</code></p><p>Anticipada: multiplique por (1+i). Diferida: VP × (1+i)⁻ᵏ. Perpetua: <code>VP = R/i</code>.</p>',
-solve:[['VP','Valor presente'],['VF','Valor futuro'],['RP','Renta (conocido el valor presente)'],['RF','Renta (conocido el valor futuro)'],['n','Número de periodos (con VP)'],['i','Tasa por periodo (con VP)']],
-uses:{VP:['R','i','n','k'],VF:['R','i','n'],RP:['VP','i','n','k'],RF:['VF','i','n'],n:['VP','R','i','k'],i:['VP','R','n','k']},
-fields:[{k:'tipo',l:'Tipo de anualidad',S:[['Vencida','v'],['Anticipada','a'],['Diferida','d'],['Perpetua','p']],w:1},{k:'R',l:'Renta (pago periódico)',d:'100,00'},{k:'i',l:'Tasa por periodo',r:1,d:'1%'},{k:'n',l:'Número de periodos',d:'12'},{k:'k',l:'Periodos de diferimiento',d:'3',show:v=>v.tipo==='d'},{k:'VP',l:'Valor presente',d:'1.125,51'},{k:'VF',l:'Valor futuro',d:'1.268,25'}],
-calc(s,v){const t=v.tipo,pv=(R,i,n,k)=>R*(t==='p'?1/i:a(i,n)*(t==='a'?1+i:1)*(t==='d'?Math.pow(1+i,-k):1)),fv=(R,i,n)=>R*s_(i,n)*(t==='a'?1+i:1);
-const k=t==='d'?v.k:0;
-if(s==='VP'){need(v,['R','i','n']);const r=pv(v.R,v.i,v.n,k);return{r:R2(r),st:['VP = R · factor de valor presente',`VP = ${F(v.R)} × ${F(r/v.R,6)} = ${F(r)}`]}}
-if(s==='VF'){if(t==='p')throw Error('Una perpetua no tiene valor futuro.');need(v,['R','i','n']);const r=fv(v.R,v.i,v.n);return{r:R2(r),st:['VF = R · factor de valor futuro',`VF = ${F(v.R)} × ${F(r/v.R,6)} = ${F(r)}`]}}
-if(s==='RP'){need(v,['VP','i','n']);const f=pv(1,v.i,v.n,k),r=v.VP/f;return{r:R2(r),st:['R = VP / factor de valor presente',`R = ${F(v.VP)} / ${F(f,6)} = ${F(r)}`]}}
-if(s==='RF'){if(t==='p')throw Error('Una perpetua no tiene valor futuro.');need(v,['VF','i','n']);const f=fv(1,v.i,v.n),r=v.VF/f;return{r:R2(r),st:['R = VF / factor de valor futuro',`R = ${F(v.VF)} / ${F(f,6)} = ${F(r)}`]}}
-need(v,['VP','R']);
-if(s==='n'){need(v,['i']);const r=bis(x=>pv(v.R,v.i,x,k)-v.VP,0.001,1e4);return{r:F(r)+' periodos',st:['Se resuelve VP = R·a(n,i) para n',`n = ${F(r)}`]}}
-need(v,['n']);const r=bis(x=>pv(v.R,x,v.n,k)-v.VP,1e-9,10);return{r:PC(r),st:['Se resuelve VP = R·a(n,i) para i (método numérico)',`i = ${F(r)}`]}}},
-{id:'grad',name:'Gradientes',
-def:'<p>Serie de pagos que cambian en cada periodo. <b>Aritmético</b>: aumenta o disminuye una cantidad fija G. <b>Geométrico</b>: crece o decrece a una tasa k.</p><p><code>VP = A·a(n,i) ± G·[a(n,i) − n(1+i)⁻ⁿ]/i</code></p><p>Geométrico: <code>VP = A·[1 − ((1+k)/(1+i))ⁿ]/(i − k)</code>; si k = i: <code>VP = n·A/(1+i)</code>.</p><p>A: primer pago · G: gradiente · k: tasa de crecimiento.</p>',
-solve:[['VP','Valor presente'],['VF','Valor futuro'],['A','Primer pago (conocido VP)']],
-uses:{VP:['A','G','k','i','n'],VF:['A','G','k','i','n'],A:['VP','G','k','i','n']},
-fields:[{k:'tipo',l:'Tipo de gradiente',S:[['Aritmético creciente','c'],['Aritmético decreciente','d'],['Geométrico','g']],w:1},{k:'A',l:'Primer pago (A)',d:'1.000,00'},{k:'G',l:'Gradiente (G)',d:'100,00',show:v=>v.tipo!=='g'},{k:'k',l:'Tasa de crecimiento (k)',r:1,d:'5%',show:v=>v.tipo==='g'},{k:'i',l:'Tasa por periodo',r:1,d:'8%'},{k:'n',l:'Número de periodos',d:'10'},{k:'VP',l:'Valor presente',d:'6.710,08'}],
-calc(s,v){const t=v.tipo,{i,n}=v,g=t==='g',sg=t==='d'?-1:1;need(v,['i','n']);if(g)need(v,['k']);else need(v,['G']);
-const f1=g?(Math.abs(i-v.k)<1e-12?n/(1+i):(1-Math.pow((1+v.k)/(1+i),n))/(i-v.k)):a(i,n),f2=g?0:(a(i,n)-n*Math.pow(1+i,-n))/i;
-if(s==='A'){need(v,['VP']);const r=(v.VP-sg*(g?0:v.G)*f2)/f1;return{r:R2(r),st:['A = (VP − G·factor) / a',`A = ${F(r)}`]}}
-need(v,['A']);const vp=v.A*f1+sg*(g?0:v.G)*f2;
-if(s==='VP')return{r:R2(vp),st:[g?'VP = A·[1 − ((1+k)/(1+i))ⁿ]/(i − k)':'VP = A·a(n,i) ± G·[a(n,i) − n(1+i)⁻ⁿ]/i',`VP = ${F(vp)}`]};
-const vf=vp*Math.pow(1+i,n);return{r:R2(vf),st:['VF = VP · (1 + i)ⁿ',`VP = ${F(vp)}`,`VF = ${F(vp)} × (1 + ${F(i)})^${n} = ${F(vf)}`]}}}
+/* ESTILOS PARA APARTADOS POR TEMA (CONCEPTO, FORMULA, EJERCICIO INTERACTIVO) */
+.tema-card{background:#fff;border:1px solid var(--linea);border-left:6px solid var(--verde2);border-radius:12px;padding:22px;margin-bottom:22px;box-shadow:0 4px 14px rgba(11,59,46,.06)}
+.tema-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;border-bottom:1px solid var(--linea);padding-bottom:10px}
+.tema-head h3{color:var(--verde);font-size:1.35rem}
+.tema-badge{background:var(--hoja);color:var(--verde);font-weight:700;padding:4px 12px;border-radius:99px;font-size:.82rem}
+.tema-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.box-concepto{background:var(--fondo);padding:14px;border-radius:10px;border:1px solid var(--linea)}
+.box-concepto h4,.box-formula h4,.box-ej h4{font-size:.95rem;color:var(--verde);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.box-formula{background:#0b3b2e;color:#fff;padding:14px;border-radius:10px;border-bottom:4px solid var(--oro)}
+.box-formula h4{color:var(--oro)}
+.box-formula code{display:block;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:6px;margin-top:6px;font-size:.98rem;color:#fff}
+.box-ej{background:#fffdf5;border:1px solid #ead89b;border-radius:10px;padding:16px}
+.ej-enunciado{font-size:.96rem;margin-bottom:12px;color:var(--tinta)}
+.ej-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.ej-res{background:#e3f6ea;border-left:5px solid var(--verde2);padding:12px 14px;border-radius:8px;font-size:.95rem}
+.ej-res b{color:var(--verde);font-size:1.08rem}
+.fuentes-list{display:grid;gap:8px;font-size:.93rem;color:var(--tinta);padding-left:18px}
+@media(max-width:820px){.tema-cols{grid-template-columns:1fr}}
+
+.banner-wrap{position:relative;overflow:hidden;min-height:140px}
+.banner{animation:zoom 18s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.06)}}
+.banner-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-100%);animation:sweep 5s infinite;pointer-events:none}
+@keyframes sweep{60%,100%{transform:translateX(100%)}}
+.hero{background-size:200% 200%;animation:grad 12s ease infinite}
+@keyframes grad{50%{background-position:100% 50%}}
+.hero h1 em{background:linear-gradient(90deg,#f2b705,#fff3b0,#f2b705);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.lema{animation:lat 2.2s ease-in-out infinite}@keyframes lat{50%{transform:scale(1.05)}}
+.fl{position:absolute;bottom:-50px;color:rgba(242,183,5,.55);font-size:2rem;animation:sube 9s linear infinite;pointer-events:none}
+@keyframes sube{to{transform:translateY(-440px) rotate(360deg);opacity:0}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}.reveal.vis{opacity:1;transform:none}
+.avw{position:relative;width:104px;margin:0 auto 12px}.avw .av{margin:0}
+.camb{position:absolute;right:-6px;bottom:-4px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--oro);color:var(--verde);cursor:pointer;font-size:.9rem}
+.camb:hover{transform:scale(1.15)}
+.cam{position:absolute;right:14px;bottom:14px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.3);background:#fff}
+.fab{position:fixed;right:20px;bottom:20px;z-index:40;width:62px;height:62px;border-radius:50%;border:4px solid #fff;background:var(--oro);color:var(--verde);font-size:1.6rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:lat 2s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}}.rk.pop{animation:pop .5s}
+#fbchip{background:#ffe9a8;color:var(--verde)}
+.logow{position:relative;flex:none;animation:flota 4s ease-in-out infinite}.logo{animation:none}.logow .camb{width:46px;height:46px;right:4px;bottom:4px;font-size:1.15rem;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@media(max-width:820px){.hero-in{flex-direction:column;text-align:center}.fr,.cf,.cw{grid-template-columns:1fr}.chips{justify-content:center}}
+</style>
+</head>
+<body>
+
+<div class="banner-wrap"><img class="banner" id="banner_img" src="banner.jpg" alt="Somos la nueva UAE · Universidad Agraria del Ecuador" onerror="this.style.display='none'"><button type="button" class="btn s cam" id="banner_btn"><i class="fa-solid fa-camera"></i> Cambiar portada</button></div>
+
+<header class="hero"><i class="fa-solid fa-coins fl" style="left:6%"></i><i class="fa-solid fa-seedling fl" style="left:22%;animation-delay:2s;color:rgba(191,227,90,.6)"></i><i class="fa-solid fa-percent fl" style="left:48%;animation-delay:4s"></i><i class="fa-solid fa-chart-line fl" style="left:70%;animation-delay:1s;color:rgba(191,227,90,.6)"></i><i class="fa-solid fa-dollar-sign fl" style="left:88%;animation-delay:3s"></i>
+ <div class="hero-in">
+  <div class="logow"><img class="logo" id="logo_img" src="logo.jpg" alt="Escudo de la Universidad Agraria del Ecuador" onerror="lf(this)"><button type="button" class="camb" id="logo_btn" title="Subir logo o imagen" aria-label="Subir logo o imagen"><i class="fa-solid fa-camera"></i></button></div>
+  <div>
+   <span class="lema"><i class="fa-solid fa-seedling"></i> Formando a los Misioneros de la Técnica en el Agro</span>
+   <h1>Ingeniería Económica <em>Grupo 10</em></h1>
+   <p class="pi">Proyecto Integrador · Primer Parcial (2026-2027 · Ciclo II) · Docente: Ing. María del Pilar Avilés Vera</p>
+   <div class="chips"><span class="chip c1">Ingeniería en Ciencias de la Computación</span><span class="chip c2">Paralelo 6C</span><span class="chip c3">Temario completo, ejercicios y calculadoras</span><span class="chip" id="fbchip">Conectando Firebase…</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="stats" aria-label="Resumen">
+ <div class="st"><i class="fa-solid fa-users"></i><b>5</b><span>Integrantes</span></div>
+ <div class="st"><i class="fa-solid fa-book-open"></i><b>8</b><span>Temas del I Parcial</span></div>
+ <div class="st"><i class="fa-solid fa-cloud-arrow-up"></i><b id="n_posts">0</b><span>Publicaciones en la nube</span></div>
+ <div class="st"><i class="fa-solid fa-file-excel"></i><b id="n_arch">0</b><span>Archivos compartidos</span></div>
+</section>
+
+<nav aria-label="Secciones">
+ <button class="on" data-t="inicio"><i class="fa-solid fa-users"></i> Integrantes</button>
+ <button data-t="temas"><i class="fa-solid fa-book-open"></i> Temas y Ejercicios</button>
+ <button data-t="calc"><i class="fa-solid fa-calculator"></i> Calculadoras</button>
+ <button data-t="muro"><i class="fa-solid fa-comments"></i> Muro del grupo</button>
+ <button data-t="archivos"><i class="fa-solid fa-folder-open"></i> Archivos y Excel</button>
+</nav>
+
+<main>
+ <section class="tab on" id="inicio">
+  <h2>Integrantes del Grupo 10</h2>
+  <p class="sub">Facultad de Ciencias Agrarias · Ingeniería en Ciencias de la Computación, paralelo 6C. Usa el botón de cámara para cambiar fotos o sube foto1.jpg a foto5.jpg.</p>
+  <div class="team" id="team"></div>
+
+  <div class="panel" style="margin-top:24px">
+   <h3 style="color:var(--verde);margin-bottom:12px">Fórmulas base del Primer Parcial</h3>
+   <div class="fgrid">
+    <div class="fcard" style="background:#14624b"><h4>1. Interés y Descuento Simple</h4><code>I = C · i · t  |  M = C(1 + i·t)</code><code>D = M · d · t  |  VT = M − D</code></div>
+    <div class="fcard" style="background:#1f7aa6"><h4>2. Interés Compuesto y Tasas</h4><code>M = C · (1 + i)ⁿ</code><code>TEA = (1 + j/m)ᵐ − 1</code></div>
+    <div class="fcard" style="background:#b86e00"><h4>3. Anualidades</h4><code>VP = R · [1 − (1+i)⁻ⁿ] / i</code><code>VF = R · [(1+i)ⁿ − 1] / i</code></div>
+    <div class="fcard" style="background:#7a4fb0"><h4>4. Gradientes</h4><code>VP_G = (G/i)·[(1-(1+i)⁻ⁿ)/i - n(1+i)⁻ⁿ]</code><code>Geométrico: k ≠ i  y  k = i</code></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3 style="color:var(--verde);margin-bottom:10px"><i class="fa-solid fa-quote-left"></i> Autoría y Fuentes Bibliográficas</h3>
+   <p class="sub" style="margin-bottom:10px">Material académico elaborado por el <b>Grupo 10</b> para la asignatura de <b>Ingeniería Económica</b> (Ing. María del Pilar Avilés Vera · Universidad Agraria del Ecuador, 2026-2027 Ciclo II).</p>
+   <ul class="fuentes-list">
+    <li><b>Blank, L., &amp; Tarquin, A.</b> (2020). <i>Ingeniería Económica</i> (8.ª ed.). McGraw-Hill Education.</li>
+    <li><b>Baca Urbina, G.</b> (2019). <i>Fundamentos de Ingeniería Económica</i> (6.ª ed.). McGraw-Hill Interamericana.</li>
+    <li><b>Villalobos, J. L.</b> (2017). <i>Matemáticas Financieras</i> (5.ª ed.). Pearson Educación.</li>
+    <li><b>Avilés Vera, M. P.</b> (2026). <i>Guía de clases y material del Primer Parcial – Ingeniería Económica</i>. Universidad Agraria del Ecuador.</li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="tab" id="temas">
+  <h2>Temario del Primer Parcial · Ingeniería Económica</h2>
+  <p class="sub">Cada apartado incluye el <b>concepto</b>, las <b>fórmulas</b> y un <b>ejercicio propuesto interactivo</b>: modifica cualquier dato y el procedimiento y resultado se actualizarán automáticamente.</p>
+  <div class="pills" id="tema_pills"></div>
+  <div id="temas_contenedor"></div>
+ </section>
+
+ <section class="tab" id="muro">
+  <h2>Muro del grupo</h2>
+  <p class="sub">Publica ejercicios, actividades y procedimientos. Todo queda guardado en la nube y lo ve toda la clase.</p>
+  <div id="aviso"></div>
+  <button type="button" class="btn s" id="fb_btn" style="margin-bottom:14px"><i class="fa-solid fa-plug"></i> Conectar / cambiar Firebase</button>
+  <div class="panel" id="fb_panel" style="display:none">
+   <h3 style="color:var(--verde);margin-bottom:8px">Conectar con tu proyecto de Firebase</h3>
+   <p class="sub" style="margin-bottom:10px">En Firebase: Configuración del proyecto → Tus apps → Web → copia el bloque <b>firebaseConfig</b> y pégalo aquí. Luego en Firestore crea la base de datos y permite leer y escribir en las colecciones <b>posts</b> y <b>config</b>.</p>
+   <textarea id="fb_txt" placeholder='apiKey: "…", authDomain: "…", projectId: "…", storageBucket: "…", messagingSenderId: "…", appId: "…"'></textarea>
+   <div class="acts"><button type="button" class="btn" id="fb_save"><i class="fa-solid fa-link"></i> Guardar y conectar</button><button type="button" class="btn s" id="fb_reset">Volver a la configuración original</button></div>
+   <small style="color:var(--gris)">Esto se guarda en este navegador. Para dejarlo fijo para todos, reemplaza FIREBASE_CONFIG en el código.</small>
+  </div>
+  <div class="panel" id="form_muro"></div>
+  <div id="lista"></div>
+ </section>
+
+ <section class="tab" id="archivos">
+  <h2>Archivos, Excel y Evidencias Semanales</h2>
+  <p class="sub">Carpeta compartida y repositorio oficial del equipo en la nube.</p>
+  <div class="panel" style="text-align:center;padding:35px 20px;background:#f0fdf4;border:2px dashed #14624b;margin-bottom:25px">
+   <i class="fa-brands fa-google-drive" style="font-size:3.5rem;color:#14624b;margin-bottom:12px"></i>
+   <h3 style="color:var(--verde);margin-bottom:8px">Carpeta Oficial del Grupo 10 en Google Drive</h3>
+   <p style="color:var(--gris);margin-bottom:20px;font-size:.95rem">Accede a los archivos de Excel, imágenes y actividades de forma permanente desde la nube.</p>
+   <a href="https://drive.google.com/drive/folders/1mugXCMzJgQsPzhpywAQQSjfs-HigaZMl?usp=drive_link" target="_blank" rel="noopener" class="btn xl"><i class="fa-solid fa-folder-open"></i> Abrir Carpeta Compartida en Google Drive</a>
+  </div>
+  <div class="panel" id="form_arch"></div>
+  <div class="grid" id="lista_arch"></div>
+ </section>
+
+ <section class="tab" id="calc">
+  <h2>Calculadoras con procedimiento y diagrama</h2>
+  <p class="sub">Elige el tipo de ejercicio, cambia los datos y obtén el resultado, el paso a paso y el diagrama de flujo.</p>
+  <div class="pills" id="pills"></div>
+  <div class="cw">
+   <div class="calc"><h3 id="c_t"></h3><div class="f" id="c_f"></div><div class="acts" style="margin-top:14px"><button type="button" class="btn xl" id="c_go"><i class="fa-solid fa-equals"></i> Calcular</button><button type="button" class="btn s" id="c_rs"><i class="fa-solid fa-rotate-left"></i> Restablecer</button></div></div>
+   <div>
+    <div class="rbox" id="c_r"></div>
+    <h3 style="color:var(--verde);margin-bottom:8px">Procedimiento</h3>
+    <ol class="steps" id="c_s"></ol>
+    <h3 style="color:var(--verde);margin-bottom:8px">Diagrama del ejercicio</h3>
+    <div class="dg" id="c_d"></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <img class="flogo" src="logo.jpg" alt="Escudo UAE" onerror="lf(this)"><br>
+ <b>Universidad Agraria del Ecuador · Facultad de Ciencias Agrarias</b><br>
+ Ingeniería en Ciencias de la Computación · Ingeniería Económica (2026-2027 Ciclo II)<br>
+ Docente: Ing. María del Pilar Avilés Vera · Grupo 10 · Paralelo 6C
+</footer>
+<button type="button" class="fab" id="fab" title="Ir a la calculadora" aria-label="Ir a la calculadora"><i class="fa-solid fa-calculator"></i></button>
+<input type="file" id="pick" accept="image/*" hidden>
+<div id="lb"><img alt="Imagen ampliada"></div>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+/* ====== CONFIGURACIÓN DE FIREBASE ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB__bv-TFyqCbBgDJH-u9K7QKrgVaUtf5g",
+  authDomain: "matematicafinanciera.firebaseapp.com",
+  projectId: "matematicafinanciera",
+  storageBucket: "matematicafinanciera.appspot.com",
+  messagingSenderId: "550483396639",
+  appId: "1:550483396639:web:6b5d987e0b54b42cfe6d2a"
+};
+const CLAVE_BORRAR = "grupo10";
+const CLAVE_FOTOS = "g10";
+const MIEMBROS = ["Asunción Morocho Ashley Danna", "Asunción Morocho Ashley Priscila", "Reyna Flores Geancarlos Alexander", "Jacqueline Patricia Díaz Solís", "Lilian Zamora"];
+const MAX_KB = 700;
+
+/* ====== UTILIDADES ====== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini = n => n.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+const fecha = t => new Date(t).toLocaleString('es-EC',{dateStyle:'medium',timeStyle:'short'});
+const money = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r4 = n => (Math.round(n*1e4)/1e4).toString();
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4000)}
+
+/* ====== PESTAÑAS ====== */
+function irTab(id){
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.t === id));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === id));
+  window.scrollTo({top: document.querySelector('nav').offsetTop, behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => irTab(b.dataset.t));
+$('fab').onclick = () => irTab('calc');
+
+/* ====== ALMACENAMIENTO (FIREBASE) ====== */
+let CFG = FIREBASE_CONFIG; try { const g = JSON.parse(localStorage.getItem('mf6c_fbcfg')); if (g && g.projectId && g.apiKey) CFG = g; } catch (e) {}
+let db = null;
+try { if (CFG && typeof firebase !== 'undefined') { firebase.initializeApp(CFG); db = firebase.firestore(); } } catch (e) { console.error(e); }
+
+/* ====== MANEJO DE ARCHIVOS ====== */
+function leer(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=e=>ok(e.target.result);r.readAsDataURL(file)})}
+async function comprimir(file,max=600,q=.65){
+  const src = await leer(file);
+  return new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.src=src});
+}
+
+/* ====== INTEGRANTES Y FOTOS GUARDADAS EN NUBE / NAVEGADOR ====== */
+const colores = ['#14624b','#1f7aa6','#b86e00','#7a4fb0','#c2410c'];
+let site = {};
+try { const lsSite = JSON.parse(localStorage.getItem('mf6c_site')); if (lsSite) site = lsSite; } catch (e) {}
+
+let guardandoFoto = false;
+
+function aplicarFotosGuardadas(){
+  if (site.banner) { $('banner_img').src = site.banner; $('banner_img').style.display = 'block'; }
+  if (site.logo) { $('logo_img').src = site.logo; document.querySelectorAll('.flogo').forEach(el => el.src = site.logo); }
+  renderTeam();
+}
+
+async function guardarSite(){
+  try { localStorage.setItem('mf6c_site', JSON.stringify(site)); } catch (e) {}
+  if (!db) { toast('Foto guardada en este navegador'); return; }
+  guardandoFoto = true;
+  try {
+    await db.collection('config').doc('site').set(site, { merge: true });
+    toast('Foto actualizada en la nube');
+  } catch (err) {
+    console.error('Error guardando foto en Firestore:', err);
+    toast('Guardada local; revisa permisos de Firestore en "config"');
+  } finally {
+    setTimeout(() => { guardandoFoto = false; }, 1200);
+  }
+}
+
+if (db) {
+  db.collection('config').doc('site').onSnapshot(doc => {
+    if (guardandoFoto) return;
+    if (doc.exists) {
+      const nube = doc.data() || {};
+      const localActual = (() => { try { return JSON.parse(localStorage.getItem('mf6c_site')) || {}; } catch (e) { return {}; } })();
+      site = { ...nube, ...localActual };
+      aplicarFotosGuardadas();
+    }
+  }, err => console.error(err));
+}
+
+function reveal(){const els=document.querySelectorAll('.reveal:not(.vis)');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('vis'));return}
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');io.unobserve(x.target)}}),{threshold:.1});els.forEach(e=>io.observe(e))}
+function renderTeam(){
+  $('team').innerHTML = MIEMBROS.map((n,i) => `<div class="m reveal"><div class="avw"><div class="av" style="background:${colores[i]}">${ini(n)}<img src="${site['f'+i]||'foto'+(i+1)+'.jpg'}" alt="${esc(n)}" onerror="this.remove()"></div><button type="button" class="camb" data-cam="${i}" title="Cambiar foto" aria-label="Cambiar foto de ${esc(n)}"><i class="fa-solid fa-camera"></i></button></div><b>${esc(n)}</b><span>Computación 6C</span></div>`).join('');
+  reveal();
+}
+aplicarFotosGuardadas();
+
+let camTarget = null;
+
+function abrirClaveFoto(destino){
+  camTarget = destino;
+  let modal = $('modal_clave_foto');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'modal_clave_foto';
+    modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80;place-items:center;padding:16px';
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:14px;max-width:380px;width:100%;padding:22px;border-top:5px solid var(--oro);box-shadow:0 14px 36px rgba(0,0,0,.35)">
+        <h3 style="color:var(--verde);margin-bottom:8px">Clave del Grupo 10</h3>
+        <p style="font-size:.92rem;color:var(--gris);margin-bottom:12px">Escribe la clave para cambiar esta foto:</p>
+        <input type="text" id="input_clave_foto" autocomplete="off" placeholder="Escribe g10 aquí" style="margin-bottom:14px">
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="button" class="btn s" id="btn_cancelar_clave">Cancelar</button>
+          <button type="button" class="btn" id="btn_aceptar_clave">Aceptar</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    $('btn_cancelar_clave').onclick = () => {
+      camTarget = null;
+      modal.style.display = 'none';
+    };
+
+    $('btn_aceptar_clave').onclick = confirmarClaveFoto;
+
+    $('input_clave_foto').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        confirmarClaveFoto();
+      }
+    });
+  }
+
+  const input = $('input_clave_foto');
+  input.value = '';
+  modal.style.display = 'grid';
+  setTimeout(() => input.focus(), 50);
+}
+
+function confirmarClaveFoto(){
+  const input = $('input_clave_foto');
+  const escrita = (input.value || '').trim().toLowerCase();
+  const esperada = String(typeof CLAVE_FOTOS !== 'undefined' ? CLAVE_FOTOS : 'g10').trim().toLowerCase();
+
+  if (escrita === esperada) {
+    const destinoActual = camTarget;
+    $('modal_clave_foto').style.display = 'none';
+    camTarget = destinoActual;
+    $('pick').click();
+  } else {
+    toast("Clave incorrecta. Solo los integrantes pueden cambiar las fotos.");
+    input.select();
+  }
+}
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cam]');
+  if (c) abrirClaveFoto('f' + c.dataset.cam);
+});
+
+$('banner_btn').onclick = () => abrirClaveFoto('banner');
+$('logo_btn').onclick = () => abrirClaveFoto('logo');
+
+$('pick').onchange = async () => {
+  const f = $('pick').files[0];
+  if (!f || !camTarget) return;
+  try {
+    const data = await comprimir(f, 600, 0.65);
+    site[camTarget] = data;
+    aplicarFotosGuardadas();
+    await guardarSite();
+  } catch (err) {
+    console.error(err);
+    toast('No se pudo procesar la imagen');
+  } finally {
+    $('pick').value = '';
+    camTarget = null;
+  }
+};
+
+/* ====== TEMARIO DEL PRIMER PARCIAL (CONCEPTOS, FÓRMULAS Y EJERCICIOS INTERACTIVOS) ====== */
+const TEMAS_DATA = [
+  {
+    id: 't1',
+    titulo: '1. Interés Simple',
+    bloque: 'Unidad 1',
+    concepto: 'Es el rendimiento o costo del dinero calculado únicamente sobre el capital inicial (C) durante todo el plazo de la operación, sin que los intereses generados se acumulen al capital para producir nuevos intereses.',
+    formulas: ['I = C · i · t', 'M = C + I = C · (1 + i · t)'],
+    enunciado: 'Un agricultor solicita un préstamo de capital inicial C ($) a una tasa de interés simple anual i (%) durante t (meses). Calcula el interés generado y el monto total a pagar.',
+    inputs: [
+      {k:'c', l:'Capital C ($)', v:2500},
+      {k:'i', l:'Tasa anual i (%)', v:12},
+      {k:'t', l:'Tiempo t (meses)', v:8}
+    ],
+    calc(d){
+      const tAnios = d.t / 12;
+      const I = d.c * (d.i/100) * tAnios;
+      const M = d.c + I;
+      return `<b>Datos:</b> C = $${money(d.c)}, i = ${d.i}% anual, t = ${d.t}/12 = ${r4(tAnios)} años.<br>
+              <b>Paso 1:</b> I = ${money(d.c)} × ${r4(d.i/100)} × ${r4(tAnios)} = <b>$${money(I)}</b><br>
+              <b>Paso 2:</b> M = ${money(d.c)} + ${money(I)} = <b>$${money(M)}</b>`;
+    }
+  },
+  {
+    id: 't2',
+    titulo: '2. Descuento Simple (Comercial / Bancario)',
+    bloque: 'Unidad 1',
+    concepto: 'Operación financiera en la que se anticipa el cobro de un documento (pagaré o letra de cambio) antes de su vencimiento, restando al valor nominal o monto (M) un interés calculado sobre dicho valor futuro.',
+    formulas: ['D = M · d · t', 'VT = M − D = M · (1 − d · t)'],
+    enunciado: 'Una empresa descuenta un pagaré con valor nominal M ($) faltando t (días) para su vencimiento (año comercial 360 días), a una tasa de descuento comercial d (% anual). Halla el descuento y el valor líquido recibido.',
+    inputs: [
+      {k:'m', l:'Valor nominal M ($)', v:4000},
+      {k:'d', l:'Tasa descuento d (%)', v:15},
+      {k:'t', l:'Días anticipados (t)', v:60}
+    ],
+    calc(d){
+      const tAnios = d.t / 360;
+      const D = d.m * (d.d/100) * tAnios;
+      const VT = d.m - D;
+      return `<b>Datos:</b> M = $${money(d.m)}, d = ${d.d}% anual, t = ${d.t}/360 = ${r4(tAnios)} años.<br>
+              <b>Paso 1:</b> D = ${money(d.m)} × ${r4(d.d/100)} × ${r4(tAnios)} = <b>$${money(D)}</b><br>
+              <b>Paso 2:</b> Valor Transacción (VT) = ${money(d.m)} − ${money(D)} = <b>$${money(VT)}</b>`;
+    }
+  },
+  {
+    id: 't3',
+    titulo: '3. Diagrama de Tiempo y Ecuaciones Equivalentes (Interés Simple)',
+    bloque: 'Unidad 1',
+    concepto: 'El <b>diagrama de tiempo</b> representa gráficamente en una línea horizontal los ingresos (flechas arriba) y egresos (flechas abajo) en cada período. Las <b>ecuaciones de valor equivalente</b> permiten reemplazar un conjunto de deudas por otro pago único o varios pagos trasladando todos los flujos a una <b>fecha focal (FF)</b>.',
+    formulas: ['Σ Deudas en FF = Σ Pagos en FF', 'Traslado futuro: M = C(1 + i·t)  |  Traslado presente: C = M / (1 + i·t)'],
+    enunciado: 'Una deuda de D1 ($) vence en 2 meses y otra de D2 ($) vence en 6 meses. Se acuerda liquidarlas con un pago único en el mes 4 (Fecha Focal = mes 4) con tasa simple anual i (%). Calcula el valor del pago único X.',
+    inputs: [
+      {k:'d1', l:'Deuda 1 (mes 2) $', v:1200},
+      {k:'d2', l:'Deuda 2 (mes 6) $', v:1800},
+      {k:'i', l:'Tasa anual i (%)', v:18}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const v1 = d.d1 * (1 + r * (2/12));
+      const v2 = d.d2 / (1 + r * (2/12));
+      const X = v1 + v2;
+      return `<b>Fecha Focal (FF = Mes 4):</b> Deuda 1 avanza 2 meses; Deuda 2 retrocede 2 meses.<br>
+              <b>Paso 1:</b> Valor D1 en mes 4 = ${money(d.d1)} × (1 + ${r4(r)}×2/12) = <b>$${money(v1)}</b><br>
+              <b>Paso 2:</b> Valor D2 en mes 4 = ${money(d.d2)} / (1 + ${r4(r)}×2/12) = <b>$${money(v2)}</b><br>
+              <b>Resultado:</b> Pago único X = $${money(v1)} + $${money(v2)} = <b>$${money(X)}</b>`;
+    }
+  },
+  {
+    id: 't4',
+    titulo: '4. Interés Compuesto',
+    bloque: 'Unidad 2',
+    concepto: 'Es aquel en el cual los intereses generados al final de cada período de capitalización se suman al capital anterior, formando un nuevo capital que genera intereses en el siguiente período (capitalización de intereses).',
+    formulas: ['M = C · (1 + i)ⁿ', 'C = M / (1 + i)ⁿ', 'I = M − C'],
+    enunciado: 'Se invierte un capital C ($) al i (% por período) capitalizable periódicamente durante n (períodos). Determina el monto compuesto final (M) y el interés compuesto ganado (I).',
+    inputs: [
+      {k:'c', l:'Capital C ($)', v:3000},
+      {k:'i', l:'Tasa por período i (%)', v:1.5},
+      {k:'n', l:'Número de períodos n', v:12}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const M = d.c * Math.pow(1 + r, d.n);
+      const I = M - d.c;
+      return `<b>Datos:</b> C = $${money(d.c)}, i = ${d.i}% (${r4(r)}), n = ${d.n} períodos.<br>
+              <b>Paso 1:</b> M = ${money(d.c)} × (1 + ${r4(r)})^${d.n} = <b>$${money(M)}</b><br>
+              <b>Paso 2:</b> Interés ganado I = ${money(M)} − ${money(d.c)} = <b>$${money(I)}</b>`;
+    }
+  },
+  {
+    id: 't5',
+    titulo: '5. Tasas Equivalentes, Efectiva (TEA) y Nominal (TNA)',
+    bloque: 'Unidad 2',
+    concepto: 'La <b>Tasa Nominal (j)</b> es una tasa anual de referencia que se divide entre m capitalizaciones al año. La <b>Tasa Efectiva Anual (TEA)</b> refleja el rendimiento real tras capitalizar intereses en el año. Dos tasas son <b>equivalentes</b> si producen el mismo monto al final de un año.',
+    formulas: ['i_período = j / m', 'TEA = (1 + j / m)ᵐ − 1', 'i_eq = (1 + TEA)^(1/m₂) − 1'],
+    enunciado: 'Dada una tasa nominal anual j (%) con m capitalizaciones al año (ej. m=12 mensual, m=4 trimestral), calcula la tasa efectiva por período, la Tasa Efectiva Anual (TEA) y la tasa efectiva trimestral equivalente.',
+    inputs: [
+      {k:'j', l:'Tasa Nominal j (%)', v:18},
+      {k:'m', l:'Capitalizaciones/año (m)', v:12}
+    ],
+    calc(d){
+      const ip = (d.j / 100) / d.m;
+      const tea = Math.pow(1 + ip, d.m) - 1;
+      const itrim = Math.pow(1 + tea, 1/4) - 1;
+      return `<b>Paso 1 (Tasa periódica):</b> i = ${d.j}% / ${d.m} = <b>${r4(ip*100)}%</b> por período.<br>
+              <b>Paso 2 (Tasa Efectiva Anual):</b> TEA = (1 + ${r4(ip)})^${d.m} − 1 = <b>${r4(tea*100)}%</b><br>
+              <b>Paso 3 (Equivalente trimestral m₂=4):</b> i_trim = (1 + ${r4(tea)})^(1/4) − 1 = <b>${r4(itrim*100)}%</b>`;
+    }
+  },
+  {
+    id: 't6',
+    titulo: '6. Ecuaciones de Valor Equivalente (Interés Compuesto)',
+    bloque: 'Unidad 2',
+    concepto: 'Consiste en igualar en una fecha focal (FF) las obligaciones originales y las nuevas propuestas utilizando interés compuesto. A diferencia del interés simple, en interés compuesto el resultado es exacto sin importar qué fecha focal se elija.',
+    formulas: ['VP = VF · (1 + i)⁻ⁿ', 'VF = VP · (1 + i)ⁿ', 'Σ Obligaciones(FF) = Σ Pagos(FF)'],
+    enunciado: 'Una empresa tiene una deuda de D ($) que vence dentro de n (meses). Propone pagarla hoy (mes 0) con una tasa compuesta mensual i (%). ¿Cuál es el valor equivalente hoy?',
+    inputs: [
+      {k:'d', l:'Deuda futura D ($)', v:5000},
+      {k:'i', l:'Tasa mensual i (%)', v:1.2},
+      {k:'n', l:'Meses hasta vencimiento n', v:6}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const X = d.d * Math.pow(1 + r, -d.n);
+      return `<b>Fecha Focal (Hoy, t = 0):</b> Se traslada la deuda ${d.n} meses hacia el presente.<br>
+              <b>Fórmula:</b> X = ${money(d.d)} × (1 + ${r4(r)})^(-${d.n})<br>
+              <b>Resultado:</b> Pago equivalente hoy X = <b>$${money(X)}</b>`;
+    }
+  },
+  {
+    id: 't7',
+    titulo: '7. Anualidades y Tipos de Anualidades',
+    bloque: 'Unidad 3',
+    concepto: 'Una <b>anualidad</b> es una serie de pagos o cobros iguales (R) realizados a intervalos iguales de tiempo. Sus principales tipos son: <b>Vencida u ordinaria</b> (pago al final del período), <b>Anticipada</b> (pago al inicio del período), <b>Diferida</b> (comienza tras un plazo de gracia) y <b>Perpetua</b>.',
+    formulas: ['VP_vencida = R · [1 − (1 + i)⁻ⁿ] / i', 'VF_vencida = R · [(1 + i)ⁿ − 1] / i', 'VP_anticipada = VP_vencida · (1 + i)'],
+    enunciado: 'Se realizan n pagos periódicos iguales de renta R ($) con una tasa efectiva por período i (%). Calcula el Valor Presente y Valor Futuro tanto para anualidad Vencida como Anticipada.',
+    inputs: [
+      {k:'r', l:'Renta periódica R ($)', v:350},
+      {k:'i', l:'Tasa por período i (%)', v:1.5},
+      {k:'n', l:'Número de pagos n', v:12}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const vpV = d.r * (1 - Math.pow(1 + r, -d.n)) / r;
+      const vfV = d.r * (Math.pow(1 + r, d.n) - 1) / r;
+      const vpA = vpV * (1 + r);
+      const vfA = vfV * (1 + r);
+      return `<b>Anualidad Vencida:</b> VP = <b>$${money(vpV)}</b> | VF = <b>$${money(vfV)}</b><br>
+              <b>Anualidad Anticipada:</b> VP = $${money(vpV)} × (1 + ${r4(r)}) = <b>$${money(vpA)}</b> | VF = <b>$${money(vfA)}</b>`;
+    }
+  },
+  {
+    id: 't8',
+    titulo: '8. Gradientes y Tipos de Gradientes (Aritmético y Geométrico)',
+    bloque: 'Unidad 3',
+    concepto: 'Un <b>gradiente</b> es una serie de flujos de efectivo periódicos que aumentan o disminuyen de manera uniforme. Se clasifica en: <b>Gradiente Aritmético o Lineal</b> (varía en una cantidad constante <b>G</b> en dólares cada período) y <b>Gradiente Geométrico o Exponencial</b> (varía en un porcentaje constante <b>g</b> cada período).',
+    formulas: ['Aritmético: VP = A·[(1-(1+i)⁻ⁿ)/i] + (G/i)·[(1-(1+i)⁻ⁿ)/i - n(1+i)⁻ⁿ]', 'Geométrico (i ≠ g): VP = A · [1 − ((1+g)/(1+i))ⁿ] / (i − g)'],
+    enunciado: 'Un proyecto agrícola genera un primer flujo A ($) al final del mes 1, que luego se incrementa en un gradiente aritmético G ($ cada mes) durante n meses, con tasa i (% mensual). Calcula el Valor Presente Total.',
+    inputs: [
+      {k:'a', l:'Base inicial A ($)', v:500},
+      {k:'g', l:'Gradiente G ($/mes)', v:50},
+      {k:'i', l:'Tasa mensual i (%)', v:2},
+      {k:'n', l:'Plazo n (meses)', v:6}
+    ],
+    calc(d){
+      const r = d.i / 100;
+      const factorA = (1 - Math.pow(1 + r, -d.n)) / r;
+      const vpBase = d.a * factorA;
+      const vpGrad = (d.g / r) * (factorA - d.n * Math.pow(1 + r, -d.n));
+      const vpTotal = vpBase + vpGrad;
+      return `<b>Paso 1 (VP de la base A):</b> $${money(d.a)} × ${r4(factorA)} = <b>$${money(vpBase)}</b><br>
+              <b>Paso 2 (VP del gradiente G):</b> (${d.g}/${r4(r)}) × [${r4(factorA)} − ${d.n}(1+${r4(r)})⁻${d.n}] = <b>$${money(vpGrad)}</b><br>
+              <b>Resultado Total (VP):</b> $${money(vpBase)} + $${money(vpGrad)} = <b>$${money(vpTotal)}</b>`;
+    }
+  }
 ];
 
-const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
-const nav=document.getElementById('nav'),ps=document.getElementById('ps');
-const tabs=[];
-function show(id){tabs.forEach(([b,p,i])=>{const on=i===id;b.setAttribute('aria-selected',on);p.hidden=!on})}
-function opts(arr,sel){return arr.map(x=>Array.isArray(x)?`<option value="${x[1]}"${String(x[1])===String(sel)?' selected':''}>${x[0]}</option>`:`<option${x===sel?' selected':''}>${x}</option>`).join('')}
+let filtroUnidad = 'Todas';
+function renderTemas(){
+  const unidades = ['Todas', 'Unidad 1', 'Unidad 2', 'Unidad 3'];
+  $('tema_pills').innerHTML = unidades.map(u => `<button type="button" class="pill ${filtroUnidad===u?'on':''}" data-u="${u}">${u === 'Todas' ? 'Todos los temas (8)' : u}</button>`).join('');
+  $('tema_pills').querySelectorAll('button').forEach(b => b.onclick = () => { filtroUnidad = b.dataset.u; renderTemas(); });
 
-function build(c){
-const p=el(`<section hidden><h2>${c.name}</h2><div class="row"><button class="lnk" data-d>Ver definición y fórmulas</button><button class="lnk" data-r>Limpiar formulario</button></div><div class="def" hidden>${c.def}</div>
-<div class="card"><div class="box"><label>Quiero calcular <select data-s>${c.solve.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
-<div data-f>${c.fields.map(f=>`<label class="f" data-k="${f.k}"><span>${f.l}</span>${f.S?`<select>${opts(f.S,f.d)}</select>`:`<input inputmode="decimal" value="${f.d||''}" aria-label="${f.l}">`}${f.T?`<select data-u>${opts(UN,f.u||'años')}</select>`:''}</label>`).join('')}</div>
-<div class="res"><b>Resultado</b><span data-o>—</span></div></div><details open><summary>Procedimiento</summary><ol data-st></ol></details></section>`);
-const S=p.querySelector('[data-s]'),O=p.querySelector('[data-o]'),ST=p.querySelector('[data-st]'),L=[...p.querySelectorAll('[data-k]')],fm=Object.fromEntries(c.fields.map(f=>[f.k,f]));
-const vals=()=>{const v={};L.forEach(l=>{const f=fm[l.dataset.k],i=l.querySelector('input'),s=l.querySelector('select');if(f.S)v[f.k]=isNaN(+s.value)?s.value:+s.value;else{v[f.k]=P(i.value);if(f.r)v[f.k]/=100;if(f.T)v.tu=l.querySelector('[data-u]').value}});return v};
-const upd=()=>{const s=S.value,v=vals();L.forEach(l=>{const f=fm[l.dataset.k];l.hidden=!(f.w||c.uses[s].includes(f.k))||(f.show&&!f.show(v))});
-try{const r=c.calc(s,v);O.className='';O.textContent=r.r;ST.innerHTML=r.st.map(x=>`<li>${x}</li>`).join('')}catch(e){O.className='err';O.textContent=e.message;ST.innerHTML=''}};
-p.addEventListener('input',upd);p.addEventListener('change',upd);
-p.querySelector('[data-d]').onclick=()=>{const d=p.querySelector('.def');d.hidden=!d.hidden};
-p.querySelector('[data-r]').onclick=()=>{L.forEach(l=>{const i=l.querySelector('input');if(i)i.value='';const s=l.querySelector('select:not([data-u])');if(s)s.selectedIndex=0});O.textContent='—';ST.innerHTML=''};
-upd();return p}
+  const lista = filtroUnidad === 'Todas' ? TEMAS_DATA : TEMAS_DATA.filter(t => t.bloque === filtroUnidad);
+  $('temas_contenedor').innerHTML = lista.map(t => `
+    <article class="tema-card">
+      <div class="tema-head">
+        <h3>${t.titulo}</h3>
+        <span class="tema-badge">${t.bloque}</span>
+      </div>
+      <div class="tema-cols">
+        <div class="box-concepto">
+          <h4><i class="fa-solid fa-lightbulb"></i> Concepto</h4>
+          <p>${t.concepto}</p>
+        </div>
+        <div class="box-formula">
+          <h4><i class="fa-solid fa-square-root-variable"></i> Fórmulas</h4>
+          ${t.formulas.map(f => `<code>${f}</code>`).join('')}
+        </div>
+      </div>
+      <div class="box-ej">
+        <h4><i class="fa-solid fa-pen-to-square"></i> Ejercicio Propuesto Interactivo (cambia los datos)</h4>
+        <p class="ej-enunciado">${t.enunciado}</p>
+        <div class="ej-inputs">
+          ${t.inputs.map(inp => `<div><label>${inp.l}</label><input type="number" step="any" data-tid="${t.id}" data-k="${inp.k}" value="${inp.v}"></div>`).join('')}
+        </div>
+        <div class="ej-res" id="res_${t.id}"></div>
+      </div>
+    </article>
+  `).join('');
 
-function diag(pts){const W=640,H=170,y0=85;if(!pts.length)return'';const ts=pts.map(p=>p.t),a=Math.min(...ts),b=Math.max(...ts),X=t=>40+(b===a?280:(t-a)/(b-a)*560),mx=Math.max(...pts.map(p=>Math.abs(p.m)),1);
-let g=`<line class="ax" x1="20" y1="${y0}" x2="620" y2="${y0}"/>`;
-[...new Set(ts)].forEach(t=>g+=`<line class="ax" x1="${X(t)}" y1="${y0-4}" x2="${X(t)}" y2="${y0+4}"/><text x="${X(t)}" y="${y0+(pts.some(p=>p.t===t&&p.m<0)?-4:18)}" text-anchor="middle" dy="${pts.some(p=>p.t===t&&p.m<0)?-62:30}">${t}</text>`);
-pts.forEach(p=>{const h=15+55*Math.abs(p.m)/mx,up=p.m>=0,y1=up?y0-h:y0+h;g+=`<line class="${up?'u':'d'}" x1="${X(p.t)}" y1="${y0}" x2="${X(p.t)}" y2="${y1}" stroke-width="2"/><polygon class="${up?'u':'d'}" points="${X(p.t)-5},${y1+(up?8:-8)} ${X(p.t)+5},${y1+(up?8:-8)} ${X(p.t)},${y1}"/><text x="${X(p.t)}" y="${up?y1-5:y1+14}" text-anchor="middle">${p.l}</text>`});
-return`<svg class="sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de tiempo">${g}</svg>`}
+  lista.forEach(t => recalcularTema(t));
+  $('temas_contenedor').querySelectorAll('input[data-tid]').forEach(inp => {
+    inp.oninput = () => {
+      const t = TEMAS_DATA.find(x => x.id === inp.dataset.tid);
+      if (t) recalcularTema(t);
+    };
+  });
+}
+function recalcularTema(t){
+  const datos = {};
+  t.inputs.forEach(inp => {
+    const el = $('temas_contenedor').querySelector(`input[data-tid="${t.id}"][data-k="${inp.k}"]`);
+    datos[inp.k] = parseFloat(el.value) || 0;
+  });
+  $('res_' + t.id).innerHTML = t.calc(datos);
+}
+renderTemas();
 
-function buildVal(){
-const p=el(`<section hidden><h2>Ecuaciones de valor y equivalentes</h2><div class="row"><button class="lnk" data-d>Ver definición y fórmulas</button><button class="lnk" data-r>Limpiar formulario</button></div>
-<div class="def" hidden><p>Una ecuación de valor iguala, en una <b>fecha focal</b>, el valor de las deudas con el valor de los pagos. Dos conjuntos de pagos son equivalentes si valen lo mismo en esa fecha. Escriba <code>x</code> en el monto desconocido.</p><p>Simple: <code>V = M·[1 + i·(f − t)]</code> (hacia adelante), <code>V = M / [1 + i·(t − f)]</code> (hacia atrás). Compuesto: <code>V = M·(1 + i)^(f − t)</code>.</p></div>
-<div class="card"><div class="box"><label>Régimen <select data-g><option value="s">Interés simple</option><option value="c">Interés compuesto</option></select></label></div>
-<label class="f"><span>Tasa por periodo</span><input data-i inputmode="decimal" value="10%"></label><label class="f"><span>Fecha focal (periodo)</span><input data-f inputmode="decimal" value="0"></label>
-<table><thead><tr><td>Tipo</td><td>Monto</td><td>Tiempo</td><td></td></tr></thead><tbody></tbody></table><button class="lnk" data-a>+ Agregar fila</button>
-<div class="res"><b>Resultado (x)</b><span data-o>—</span></div></div><div data-dg></div><details open><summary>Procedimiento</summary><ol data-st></ol></details></section>`);
-const tb=p.querySelector('tbody'),O=p.querySelector('[data-o]'),ST=p.querySelector('[data-st]'),DG=p.querySelector('[data-dg]');
-const row=(t,m,x)=>{const r=document.createElement('tr');r.innerHTML=`<td><select><option value="d"${t==='d'?' selected':''}>Deuda</option><option value="p"${t==='p'?' selected':''}>Pago</option></select></td><td><input value="${m}"></td><td><input value="${x}"></td><td><button class="lnk" aria-label="Quitar fila">✕</button></td>`;r.querySelector('button').onclick=()=>{r.remove();upd()};tb.append(r)};
-[['d','5.000,00',2],['d','3.000,00',5],['p','2.000,00',0],['p','x',4]].forEach(a=>row(...a));
-const upd=()=>{try{const i=P(p.querySelector('[data-i]').value)/100,f=P(p.querySelector('[data-f]').value),s=p.querySelector('[data-g]').value==='s';if(!isFinite(i)||!isFinite(f))throw Error('Complete todos los datos.');
-const V=(m,t)=>s?(t<=f?m*(1+i*(f-t)):m/(1+i*(t-f))):m*Math.pow(1+i,f-t);let D=0,K=0,c=0;const st=[],pts=[];
-[...tb.rows].forEach(r=>{const ty=r.cells[0].firstChild.value,ms=r.cells[1].firstChild.value.trim().toLowerCase(),t=P(r.cells[2].firstChild.value);if(!isFinite(t))throw Error('Complete todos los datos.');const x=ms==='x',m=x?0:P(ms);if(!x&&!isFinite(m))throw Error('Complete todos los datos.');
-const sg=ty==='d'?-1:1;pts.push({t,m:sg*(x?1:Math.abs(m)),l:x?'x':F(m,2)});
-if(x){c+=V(1,t);st.push(`Pago x en t=${t}: factor ${F(V(1,t),6)}`)}else{const v=V(m,t);if(ty==='d')D+=v;else K+=v;st.push(`${ty==='d'?'Deuda':'Pago'} ${F(m)} en t=${t} → ${F(v)} en la fecha focal`)}});
-if(!c)throw Error('Escriba x en el monto desconocido.');const x=(D-K)/c;
-O.className='';O.textContent='x = '+F(x);st.push(`Deudas = ${F(D)} · Pagos conocidos = ${F(K)}`,`x = (${F(D)} − ${F(K)}) / ${F(c,6)} = ${F(x)}`);ST.innerHTML=st.map(z=>`<li>${z}</li>`).join('');DG.innerHTML=diag(pts)}
-catch(e){O.className='err';O.textContent=e.message;ST.innerHTML='';DG.innerHTML=''}};
-p.addEventListener('input',upd);p.addEventListener('change',upd);
-p.querySelector('[data-a]').onclick=()=>{row('p','',0);upd()};
-p.querySelector('[data-d]').onclick=()=>{const d=p.querySelector('.def');d.hidden=!d.hidden};
-p.querySelector('[data-r]').onclick=()=>{tb.innerHTML='';row('d','',0);O.textContent='—';ST.innerHTML='';DG.innerHTML=''};
-upd();return p}
+/* ====== FORMULARIOS ====== */
+function formHTML(p, muro){
+  return `<h3 style="color:var(--verde);margin-bottom:12px">${muro ? 'Nueva publicación en el muro' : 'Subir un archivo Excel, PDF o fotos a la nube'}</h3>
+  <div class="f">
+   <div class="fr">
+    <div><label for="${p}_autor">Publica</label><select id="${p}_autor">${MIEMBROS.map(n => `<option>${esc(n)}</option>`).join('')}</select></div>
+    ${muro ? '<div><label for="p_tipo">Tipo</label><select id="p_tipo"><option>Ejercicio resuelto</option><option>Actividad</option><option>Archivo Excel</option><option>Concepto</option></select></div>' : ''}
+   </div>
+   <div><label for="${p}_tit">Título</label><input id="${p}_tit" placeholder="Ej: Ejercicio 1 · Conversión de tasas"></div>
+   <div><label for="${p}_txt">${muro ? 'Procedimiento o explicación' : 'Descripción (opcional)'}</label><textarea id="${p}_txt" placeholder="${muro ? 'Escribe el paso a paso del ejercicio…' : 'Qué contiene este archivo…'}"></textarea></div>
+   <div><label for="${p}_arch">${muro ? 'Fotos (hasta 4) o un archivo Excel, PDF o Word' : 'Archivo Excel (.xlsx, .xls, .csv), PDF, Word o fotos'} · máx. ${MAX_KB} KB</label><input type="file" id="${p}_arch" multiple accept="image/*,.xlsx,.xls,.csv,.pdf,.docx"><small id="${p}_info" style="color:var(--gris)"></small></div>
+   <div><label for="${p}_link">Enlace de Drive u OneDrive (opcional, para archivos grandes)</label><input id="${p}_link" type="url" placeholder="https://drive.google.com/…"></div>
+   <div id="${p}_err" class="aviso" style="display:none;background:#fde8e8;border-color:#d33" role="alert"></div>
+   <button type="button" class="btn ${muro ? '' : 'xl'}" id="${p}_btn"><i class="fa-solid fa-cloud-arrow-up"></i> ${muro ? 'Publicar en el muro' : 'Subir a la nube'}</button>
+  </div>`;
+}
+$('form_muro').innerHTML = formHTML('p', true);
+$('form_arch').innerHTML = formHTML('x', false);
 
-function buildDiag(){
-const p=el(`<section hidden><h2>Diagrama de tiempo</h2><div class="row"><button class="lnk" data-d>Ver definición</button><button class="lnk" data-r>Limpiar formulario</button></div>
-<div class="def" hidden><p>Línea recta que ubica los flujos de dinero en el tiempo. Flecha hacia arriba: ingreso o pago recibido (monto positivo). Flecha hacia abajo: egreso o deuda (monto negativo).</p></div>
-<div class="card"><label class="f" style="align-items:flex-start"><span>Un flujo por línea: tiempo, monto</span><textarea rows="6" style="flex:1">0, -1000\n1, 300\n2, 400\n3, 500</textarea></label></div><div data-dg></div></section>`);
-const T=p.querySelector('textarea'),DG=p.querySelector('[data-dg]');
-const upd=()=>{const pts=T.value.split('\n').map(l=>l.split(';').join(',').split(',')).map(a=>({t:P(a[0]),m:P(a[1])})).filter(q=>isFinite(q.t)&&isFinite(q.m)).map(q=>({...q,l:F(q.m,2)}));DG.innerHTML=pts.length?diag(pts):'<p class="err">Escriba al menos un flujo, por ejemplo: 0, -1000</p>'};
-p.addEventListener('input',upd);
-p.querySelector('[data-d]').onclick=()=>{const d=p.querySelector('.def');d.hidden=!d.hidden};
-p.querySelector('[data-r]').onclick=()=>{T.value='';upd()};
-upd();return p}
+/* ====== ALMACENAMIENTO DE PUBLICACIONES ====== */
+const LS = 'mf6c_posts';
+const loc = { get(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}}, set(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){toast('Sin espacio local')}} };
+let cbLocal = null;
+function mutLocal(id, fn){const a=loc.get();const p=a.find(x=>x.id===id);if(p){fn(p);loc.set(a);cbLocal(a)}}
+const store = {
+  sub(cb){
+    if (db) db.collection('posts').orderBy('ts','desc').onSnapshot(s => cb(s.docs.map(d => ({id:d.id,...d.data()}))), e => toast('No se pudo leer: '+e.message));
+    else { cbLocal = cb; cb(loc.get()); }
+  },
+  async add(p){ if(db) await db.collection('posts').add(p); else { const a=loc.get(); a.unshift({...p,id:'l'+Date.now()}); loc.set(a); cbLocal(a); } },
+  async del(id){ if(db) await db.collection('posts').doc(id).delete(); else { const a=loc.get().filter(x=>x.id!==id); loc.set(a); cbLocal(a); } },
+  async like(id){ if(db) await db.collection('posts').doc(id).update({likes:firebase.firestore.FieldValue.increment(1)}); else mutLocal(id,p=>p.likes=(p.likes||0)+1); },
+  async comment(id,c){ if(db) await db.collection('posts').doc(id).update({coms:firebase.firestore.FieldValue.arrayUnion(c)}); else mutLocal(id,p=>(p.coms=p.coms||[]).push(c)); }
+};
+$('fbchip').textContent = db ? 'Firebase conectado' : 'Modo local';
+$('aviso').innerHTML = db
+  ? '<div class="aviso ok"><i class="fa-solid fa-cloud"></i> Publicaciones en línea activas: todo el grupo y la profesora ven lo mismo en tiempo real.</div>'
+  : '<div class="aviso"><b>Nota:</b> no se pudo conectar con Firebase; las publicaciones se guardan solo en este navegador.</div>';
 
-const all=[...C.map(c=>[c.name,build(c)]),['Ecuaciones de valor',buildVal()],['Diagrama de tiempo',buildDiag()]];
-all.forEach(([n,p],i)=>{const b=document.createElement('button');b.textContent=n;b.role='tab';b.onclick=()=>show(i);nav.append(b);ps.append(p);tabs.push([b,p,i])});
-show(0);
-</script></body></html>
+function enlaceArchivo(a, id){
+  const ext = (a.nombre.split('.').pop() || '').toUpperCase();
+  const excel = ['XLSX','XLS','CSV'].includes(ext);
+  const kb = Math.round((a.data.length - a.data.indexOf(',') - 1) * 0.75 / 1024);
+  return `<button type="button" class="arch" data-dl="${esc(id)}"><b class="ext ${excel?'':'o'}">${esc(ext)}</b>Descargar ${esc(a.nombre)} · ${kb} KB</button>`;
+}
+function descargar(a){
+  const bin = atob(a.data.split(',')[1]), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const ext = (a.nombre.split('.').pop() || '').toLowerCase();
+  const tipos = {xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls:'application/vnd.ms-excel', csv:'text/csv', pdf:'application/pdf', jpg:'image/jpeg', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+  const url = URL.createObjectURL(new Blob([u], {type: tipos[ext] || 'application/octet-stream'}));
+  const l = document.createElement('a'); l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('Descargando ' + a.nombre);
+}
+function enlaceExterno(p){ return p.link && /^https?:\/\//i.test(p.link) ? `<a class="arch" href="${esc(p.link)}" target="_blank" rel="noopener"><b class="ext">LINK</b>Abrir enlace</a>` : ''; }
+
+/* ====== PUBLICAR ====== */
+function info(p){
+  $(p+'_info').innerHTML = [...$(p+'_arch').files].map(f => esc(f.name)+' · '+Math.round(f.size/1024)+' KB'+(!f.type.startsWith('image/') && f.size > MAX_KB*1024 ? ' <b style="color:#c22">(demasiado grande)</b>' : '')).join('<br>');
+}
+async function publicar(p){
+  const tit = $(p+'_tit').value.trim(), txt = $(p+'_txt').value.trim(), link = $(p+'_link').value.trim(), files = [...$(p+'_arch').files];
+  const aviso = m => { $(p+'_err').textContent = m; $(p+'_err').style.display = 'block'; $(p+'_err').scrollIntoView({behavior:'smooth',block:'center'}); toast(m); };
+  $(p+'_err').style.display = 'none';
+  if (!tit) return aviso('Escribe un título.');
+  if (!txt && !files.length && !link) return aviso('Agrega una descripción, un archivo o un enlace.');
+  const btn = $(p+'_btn'), etiqueta = btn.innerHTML; btn.disabled = true; btn.textContent = 'Subiendo…';
+  try {
+    const imgs = []; let archivo = null;
+    for (const f of files) {
+      if (f.type.startsWith('image/')) { if (imgs.length < 4) imgs.push(await comprimir(f, 900, 0.72)); }
+      else if (!archivo) {
+        if (f.size > MAX_KB*1024) throw new Error('“'+f.name+'” pesa '+Math.round(f.size/1024)+' KB y el máximo es '+MAX_KB+' KB. Súbelo a Drive y pega el enlace.');
+        archivo = {nombre:f.name, data:await leer(f)};
+      }
+    }
+    const post = {autor:$(p+'_autor').value, tipo: p === 'p' ? $('p_tipo').value : 'Archivo Excel', titulo:tit, texto:txt, imgs, archivo, link, likes:0, coms:[], ts:Date.now()};
+    if (JSON.stringify(post).length > 950000) throw new Error('Los archivos pesan demasiado.');
+    await store.add(post);
+    ['tit','txt','arch','link'].forEach(k => $(p+'_'+k).value = ''); $(p+'_info').textContent = '';
+    toast('¡Publicado en la nube con éxito!');
+    (p === 'p' ? $('lista') : $('lista_arch')).scrollIntoView({behavior:'smooth'});
+  } catch (e) { aviso('No se pudo publicar: ' + (e.message || e)); }
+  btn.disabled = false; btn.innerHTML = etiqueta;
+}
+['p','x'].forEach(p => { $(p+'_btn').onclick = () => publicar(p); $(p+'_arch').onchange = () => info(p); });
+
+/* ====== RENDERIZAR MURO Y ARCHIVOS ====== */
+const COLORES_TIPO = {'Ejercicio resuelto':'#14624b','Actividad':'#1f7aa6','Archivo Excel':'#b86e00','Concepto':'#7a4fb0'};
+const liked = new Set(JSON.parse(localStorage.getItem('mf6c_liked') || '[]'));
+let posts = [];
+function render(){
+  $('n_posts').textContent = posts.length;
+  const conArch = posts.filter(p => p.archivo || p.link || (p.imgs && p.imgs.length));
+  $('n_arch').textContent = conArch.length;
+
+  $('lista').innerHTML = posts.length ? posts.map(p => {
+    const c = COLORES_TIPO[p.tipo] || '#14624b';
+    return `<article class="post" style="--c:${c}">
+      <div class="ph">
+        <div class="pa">${ini(p.autor)}</div>
+        <div><b>${esc(p.autor)}</b><small>${fecha(p.ts)}</small></div>
+        <span class="tag">${esc(p.tipo || 'Aporte')}</span>
+      </div>
+      <h3>${esc(p.titulo)}</h3>
+      ${p.texto ? `<p class="tx">${esc(p.texto)}</p>` : ''}
+      ${p.imgs && p.imgs.length ? `<div class="imgs">${p.imgs.map(s => `<img src="${s}" alt="Evidencia" onclick="$('lb').style.display='grid';$('lb').firstChild.src=this.src">`).join('')}</div>` : ''}
+      <div>${p.archivo ? enlaceArchivo(p.archivo, p.id) : ''}${enlaceExterno(p)}</div>
+      <div class="acts">
+        <button type="button" class="btn s" data-lk="${esc(p.id)}"><i class="fa-solid fa-thumbs-up"></i> Útil (${p.likes||0})</button>
+        <button type="button" class="btn s" data-del="${esc(p.id)}" style="color:#d33"><i class="fa-solid fa-trash"></i> Borrar</button>
+      </div>
+      <div class="coms">
+        ${(p.coms||[]).map(cm => `<div class="com"><b>${esc(cm.a)}:</b> ${esc(cm.t)} <small>${fecha(cm.ts)}</small></div>`).join('')}
+        <div class="cf">
+          <select id="ca_${esc(p.id)}">${MIEMBROS.map(m => `<option>${esc(m.split(' ')[0])}</option>`).join('')}<option>Docente</option></select>
+          <input id="ct_${esc(p.id)}" placeholder="Escribe un comentario o retroalimentación…">
+          <button type="button" class="btn s" data-cm="${esc(p.id)}">Enviar</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('') : '<div class="vacio">Aún no hay publicaciones en el muro. ¡Sube el primer aporte del grupo!</div>';
+
+  $('lista_arch').innerHTML = conArch.length ? conArch.map(p => `
+    <div class="calc">
+      <small style="color:var(--gris)">${esc(p.autor)} · ${fecha(p.ts)}</small>
+      <h3 style="margin-top:4px">${esc(p.titulo)}</h3>
+      <p style="font-size:.9rem;color:var(--gris);margin-bottom:8px">${esc(p.texto||'')}</p>
+      ${p.archivo ? enlaceArchivo(p.archivo, p.id) : ''}
+      ${enlaceExterno(p)}
+    </div>`).join('') : '<div class="vacio" style="grid-column:1/-1">No hay archivos subidos directamente aquí todavía.</div>';
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.dl) { const p = posts.find(x => x.id === b.dataset.dl); if (p && p.archivo) descargar(p.archivo); }
+  if (b.dataset.lk && !liked.has(b.dataset.lk)) { liked.add(b.dataset.lk); localStorage.setItem('mf6c_liked', JSON.stringify([...liked])); await store.like(b.dataset.lk); }
+  if (b.dataset.del) { if (prompt('Clave del grupo para borrar:') === CLAVE_BORRAR) await store.del(b.dataset.del); else toast('Clave incorrecta'); }
+  if (b.dataset.cm) { const id = b.dataset.cm, t = $('ct_'+id).value.trim(); if (t) { await store.comment(id, {a:$('ca_'+id).value, t, ts:Date.now()}); $('ct_'+id).value = ''; } }
+});
+$('lb').onclick = () => $('lb').style.display = 'none';
+store.sub(arr => { posts = arr; render(); });
+
+/* ====== CALCULADORAS CON DIAGRAMA DE FLUJO ====== */
+const CALCS = [
+  {
+    id:'is', nom:'Interés Simple',
+    campos:[{k:'c',l:'Capital C ($)',v:2000},{k:'i',l:'Tasa anual i (%)',v:12},{k:'t',l:'Tiempo t (años)',v:1.5}],
+    run(d){
+      const I = d.c * (d.i/100) * d.t, M = d.c + I;
+      return {
+        res:[{l:'Interés (I)',v:'$'+money(I)},{l:'Monto Final (M)',v:'$'+money(M)}],
+        pasos:[`Identificamos datos: C = $${money(d.c)}, i = ${d.i}% (${r4(d.i/100)}), t = ${d.t} años.`,`Aplicamos I = C · i · t = ${money(d.c)} × ${r4(d.i/100)} × ${d.t} = $${money(I)}.`,`Calculamos el monto M = C + I = $${money(d.c)} + $${money(I)} = $${money(M)}.`],
+        svg:`<svg viewBox="0 0 600 160"><line x1="60" y1="95" x2="540" y2="95" stroke="#0b3b2e" stroke-width="3"/><line x1="60" y1="95" x2="60" y2="140" stroke="#d33" stroke-width="3"/><text x="60" y="155" text-anchor="middle" font-size="13" fill="#d33" font-weight="bold">C = $${money(d.c)}</text><line x1="540" y1="95" x2="540" y2="35" stroke="#14624b" stroke-width="3"/><text x="540" y="25" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">M = $${money(M)}</text><text x="300" y="80" text-anchor="middle" font-size="13" fill="#5d6e66">t = ${d.t} años · i = ${d.i}%</text></svg>`
+      };
+    }
+  },
+  {
+    id:'ds', nom:'Descuento Simple',
+    campos:[{k:'m',l:'Valor Nominal M ($)',v:5000},{k:'d',l:'Tasa descuento d (%)',v:14},{k:'t',l:'Tiempo t (años)',v:0.25}],
+    run(d){
+      const D = d.m * (d.d/100) * d.t, VT = d.m - D;
+      return {
+        res:[{l:'Descuento (D)',v:'$'+money(D)},{l:'Valor Líquido (VT)',v:'$'+money(VT)}],
+        pasos:[`Datos: M = $${money(d.m)}, d = ${d.d}%, t = ${d.t} años.`,`Descuento comercial D = M · d · t = ${money(d.m)} × ${r4(d.d/100)} × ${d.t} = $${money(D)}.`,`Valor de transacción VT = M − D = $${money(d.m)} − $${money(D)} = $${money(VT)}.`],
+        svg:`<svg viewBox="0 0 600 160"><line x1="60" y1="95" x2="540" y2="95" stroke="#0b3b2e" stroke-width="3"/><line x1="60" y1="95" x2="60" y2="40" stroke="#14624b" stroke-width="3"/><text x="60" y="28" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">VT = $${money(VT)}</text><line x1="540" y1="95" x2="540" y2="140" stroke="#b86e00" stroke-width="3"/><text x="540" y="155" text-anchor="middle" font-size="13" fill="#b86e00" font-weight="bold">M = $${money(d.m)}</text><text x="300" y="80" text-anchor="middle" font-size="13" fill="#5d6e66">D = $${money(D)} (t = ${d.t} años)</text></svg>`
+      };
+    }
+  },
+  {
+    id:'ic', nom:'Interés Compuesto',
+    campos:[{k:'c',l:'Capital C ($)',v:3000},{k:'i',l:'Tasa por período i (%)',v:2},{k:'n',l:'Períodos (n)',v:10}],
+    run(d){
+      const r = d.i/100, M = d.c * Math.pow(1+r, d.n), I = M - d.c;
+      return {
+        res:[{l:'Monto Compuesto (M)',v:'$'+money(M)},{l:'Interés Ganado (I)',v:'$'+money(I)}],
+        pasos:[`Datos: C = $${money(d.c)}, i = ${r4(r)} por período, n = ${d.n} períodos.`,`Fórmula M = C(1 + i)ⁿ = ${money(d.c)} × (1 + ${r4(r)})^${d.n} = $${money(M)}.`,`Interés compuesto I = M − C = $${money(I)}.`],
+        svg:`<svg viewBox="0 0 600 160"><line x1="60" y1="95" x2="540" y2="95" stroke="#0b3b2e" stroke-width="3"/><line x1="60" y1="95" x2="60" y2="140" stroke="#d33" stroke-width="3"/><text x="60" y="155" text-anchor="middle" font-size="13" fill="#d33" font-weight="bold">C = $${money(d.c)}</text><line x1="540" y1="95" x2="540" y2="35" stroke="#14624b" stroke-width="3"/><text x="540" y="25" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">M = $${money(M)}</text><text x="300" y="80" text-anchor="middle" font-size="13" fill="#5d6e66">n = ${d.n} períodos · i = ${d.i}%</text></svg>`
+      };
+    }
+  },
+  {
+    id:'an', nom:'Anualidades',
+    campos:[{k:'r',l:'Renta R ($)',v:400},{k:'i',l:'Tasa por período i (%)',v:1.5},{k:'n',l:'Número de pagos n',v:8}],
+    run(d){
+      const r = d.i/100, vp = d.r*(1-Math.pow(1+r,-d.n))/r, vf = d.r*(Math.pow(1+r,d.n)-1)/r;
+      return {
+        res:[{l:'Valor Presente (VP)',v:'$'+money(vp)},{l:'Valor Futuro (VF)',v:'$'+money(vf)}],
+        pasos:[`Datos: R = $${money(d.r)}, i = ${r4(r)}, n = ${d.n} pagos vencidos.`,`VP = R·[1 − (1+i)⁻ⁿ]/i = $${money(vp)}.`,`VF = R·[(1+i)ⁿ − 1]/i = $${money(vf)}.`],
+        svg:`<svg viewBox="0 0 600 160"><line x1="50" y1="80" x2="550" y2="80" stroke="#0b3b2e" stroke-width="3"/>${[1,2,3,4,5,6].map(k=>`<line x1="${50+k*80}" y1="80" x2="${50+k*80}" y2="125" stroke="#1f7aa6" stroke-width="2.5"/><text x="${50+k*80}" y="140" text-anchor="middle" font-size="11" fill="#1f7aa6">R=$${d.r}</text>`).join('')}<text x="300" y="55" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">VP = $${money(vp)}  |  VF = $${money(vf)}</text></svg>`
+      };
+    }
+  },
+  {
+    id:'gr', nom:'Gradiente Aritmético',
+    campos:[{k:'a',l:'Pago base A ($)',v:500},{k:'g',l:'Gradiente G ($)',v:50},{k:'i',l:'Tasa i (%)',v:2},{k:'n',l:'Períodos n',v:6}],
+    run(d){
+      const r = d.i/100, fa = (1-Math.pow(1+r,-d.n))/r, vp = d.a*fa + (d.g/r)*(fa - d.n*Math.pow(1+r,-d.n));
+      return {
+        res:[{l:'Valor Presente Total',v:'$'+money(vp)}],
+        pasos:[`Datos: A = $${money(d.a)}, G = $${money(d.g)}, i = ${r4(r)}, n = ${d.n}.`,`VP_base = A · [(1−(1+i)⁻ⁿ)/i] = $${money(d.a*fa)}.`,`VP_gradiente = (G/i)·[(1−(1+i)⁻ⁿ)/i − n(1+i)⁻ⁿ] = $${money(vp - d.a*fa)}.`,`VP Total = $${money(vp)}.`],
+        svg:`<svg viewBox="0 0 600 160"><line x1="50" y1="60" x2="550" y2="60" stroke="#0b3b2e" stroke-width="3"/>${[0,1,2,3,4,5].map(k=>`<line x1="${90+k*85}" y1="60" x2="${90+k*85}" y2="${95+k*10}" stroke="#7a4fb0" stroke-width="3"/><text x="${90+k*85}" y="${110+k*10}" text-anchor="middle" font-size="11" fill="#7a4fb0">$${d.a+k*d.g}</text>`).join('')}<text x="300" y="35" text-anchor="middle" font-size="13" fill="#14624b" font-weight="bold">VP Gradiente = $${money(vp)}</text></svg>`
+      };
+    }
+  }
+];
+let cAct = CALCS[0];
+function loadCalc(c){
+  cAct = c;
+  $('pills').innerHTML = CALCS.map(x => `<button type="button" class="pill ${x.id===c.id?'on':''}" data-cid="${x.id}">${x.nom}</button>`).join('');
+  $('pills').querySelectorAll('button').forEach(b => b.onclick = () => loadCalc(CALCS.find(x => x.id === b.dataset.cid)));
+  $('c_t').textContent = c.nom;
+  $('c_f').innerHTML = c.campos.map(f => `<div><label>${f.l}</label><input type="number" step="any" id="cf_${f.k}" value="${f.v}"></div>`).join('');
+  runCalc();
+}
+function runCalc(){
+  const d = {}; cAct.campos.forEach(f => d[f.k] = parseFloat($('cf_'+f.k).value) || 0);
+  const out = cAct.run(d);
+  $('c_r').innerHTML = out.res.map(r => `<div class="rk pop"><small>${r.l}</small><b>${r.v}</b></div>`).join('');
+  $('c_s').innerHTML = out.pasos.map(s => `<li>${s}</li>`).join('');
+  $('c_d').innerHTML = out.svg;
+}
+$('c_go').onclick = runCalc;
+$('c_rs').onclick = () => loadCalc(cAct);
+loadCalc(CALCS[0]);
+
+$('fb_btn').onclick = () => $('fb_panel').style.display = $('fb_panel').style.display === 'none' ? 'block' : 'none';
+$('fb_save').onclick = () => {
+  try {
+    const raw = $('fb_txt').value.trim();
+    const obj = Function('return ({' + raw.replace(/^.*\{|\}.*$/g,'') + '})')();
+    localStorage.setItem('mf6c_fbcfg', JSON.stringify(obj));
+    location.reload();
+  } catch (e) { toast('Formato de configuración inválido'); }
+};
+$('fb_reset').onclick = () => { localStorage.removeItem('mf6c_fbcfg'); location.reload(); };
+</script>
+</body>
+</html>
